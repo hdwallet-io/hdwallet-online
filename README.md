@@ -1,59 +1,83 @@
-# Hdwallet
+# HDWallet Online
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.3.
+> This project is for research and testing. Never enter keys that hold real funds on a computer or browser you do not trust.
 
-## Development server
+A web playground for [hdwallet.js](https://github.com/hdwallet-io/hdwallet.js): generate entropy, mnemonics and seeds, and derive keys and addresses for 200+ cryptocurrencies, all in your browser.
 
-To start a local development server, run:
+Try it live at https://hdwallet.online.
 
-```bash
-ng serve
+## What you can do
+
+**Dumps** derives keys and addresses in four steps:
+
+1. **Scope**: pick the curve, cryptocurrency, network and HD standard (BIP32, BIP44, BIP49, BIP84, BIP86, BIP141, Cardano, Electrum, Monero, ...).
+2. **Source**: start from entropy, a mnemonic, a seed, an extended key, a private or public key, a WIF (including BIP38-encrypted `6P...` keys), or Monero spend/view keys.
+3. **Derivation**: choose a path standard and the ranges to walk, e.g. addresses `0-10`. The path is drawn as a diagram; click any level to edit it.
+4. **Output**: stream the results as JSON or CSV, then copy them, save them to a file, or share the setup as a link.
+
+**Tools** generates the building blocks on their own: entropy, mnemonics, seeds and random passphrases.
+
+## Privacy and security
+
+- Keys are generated in your browser. There is no back end.
+- **Share** leaves secrets (mnemonics, seeds, private keys, passphrases) out of the link unless you tick them, and warns you when a link contains them.
+- Analytics only ever sees the page path (e.g. `/dumps/slip10-secp256k1/BTC`), never the query string that a shared link may carry.
+
+## Shareable links
+
+Every input can be set from the URL, so a link reopens the form exactly as it was:
+
+```
+https://hdwallet.online/dumps/slip10-secp256k1/BTC?hd=BIP84&from=mnemonic&mnemonic=...&address=0-10&format=JSON&generate=true
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The path holds the curve and cryptocurrency; the query holds everything else, using the field names shown in the form (`hd`, `from`, `mnemonic`, `passphrase`, `derivation`, `account`, `change`, `address`, `format`, `exclude`, `include`, ...). Add `generate=true` to run it on open, or `save=true` to download the result.
 
-## Code scaffolding
+## Development
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requires Node.js 20.19 or later.
 
 ```bash
-ng generate --help
+npm install
+npm start          # http://localhost:4200
+npm run build      # production build in dist/
 ```
 
-## Building
+How the app is organized, and where to make common changes, is explained in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-To build the project run:
+## Related projects
 
-```bash
-ng build
-```
+| Project | Language |
+|:--|:--|
+| [hdwallet.js](https://github.com/hdwallet-io/hdwallet.js) | TypeScript / JavaScript |
+| [python-hdwallet](https://github.com/hdwallet-io/python-hdwallet) | Python |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Donations
 
-## Running unit tests
+If you find this project valuable, you can support by donating to one of the addresses below.
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+<table>
+  <tr>
+    <td rowspan="3" align="center"><img src="https://raw.githubusercontent.com/meherett/meherett.github.io/refs/heads/master/public/png/donations/bitcoin.png" alt="Bitcoin donation QR code" width="110" style="min-width: 110px"></td>
+    <th align="left" width="420">Bitcoin & Bitcoin Cash</th>
+  </tr>
+  <tr>
+    <td>1ERyccKLgR58BCgCBjB9Gc7SFCuCpNF2jd</td>
+  </tr>
+  <tr>
+    <td>BTC & BCH</td>
+  </tr>
+</table>
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+<table>
+  <tr>
+    <td rowspan="3" align="center"><img src="https://raw.githubusercontent.com/meherett/meherett.github.io/refs/heads/master/public/png/donations/evm.png" alt="EVM-Chains donation QR code" width="110" style="min-width: 110px"></td>
+    <th align="left" width="420">Ethereum, BNB Chain, Polygon, ...</th>
+  </tr>
+  <tr>
+    <td>0x95588Af254B66f766Ce79fCC2F3aA92A77C89f1c</td>
+  </tr>
+  <tr>
+    <td>ETH, BNB, POL, USDT, USDC, ...</td>
+  </tr>
+</table>

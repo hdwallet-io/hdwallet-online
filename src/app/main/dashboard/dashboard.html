@@ -65,9 +65,7 @@
     class="yo-footer flex-none default-font" style="margin-top: 5px">
     <div class="px-3 yo-footer-os">
       <h2 class="native-font">This project is 100% open-source code</h2>
-      <small>Powered by <a class="customLink" style="width: 100%" target="_blank" href="https://talonlab.org">
-       Talon-Lab
-      </a></small>
+      <small>Made by <a class="customLink" target="_blank" rel="noopener" href="https://github.com/hdwallet-io">hdwallet-io</a></small>
     </div>
   </fieldset>
 
@@ -119,48 +117,20 @@
       </table>
     </div>
 
-<!--    <div class="custom-groupbox2" style="margin: 0 0 10px 0; padding: 0;">-->
-<!--      <button style="padding: 10px;"-->
-<!--        class="w-full flex justify-between items-center text-left"-->
-<!--        onclick="-->
-<!--          const content = this.nextElementSibling;-->
-<!--          const icon = this.querySelector('svg');-->
-<!--          content.classList.toggle('hidden');-->
-<!--          icon.classList.toggle('rotate-180');-->
-<!--        "-->
-<!--      >-->
-<!--        <span class="native-font uppercase">DonationS</span>-->
-<!--        <svg-->
-<!--          class="w-5 h-5 transition-transform duration-200 text-white"-->
-<!--          fill="none"-->
-<!--          stroke="currentColor"-->
-<!--          stroke-width="2"-->
-<!--          viewBox="0 0 24 24"-->
-<!--        >-->
-<!--          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />-->
-<!--        </svg>-->
-<!--      </button>-->
-<!--      <div class="hidden" style="padding: 0 10px 10px 10px;">-->
-<!--        <app-donation></app-donation>-->
-<!--      </div>-->
-<!--    </div>-->
-
     <div class="flex flex-row w-full pt-3 border-t border-line-subtle">
       <div class="flex-auto flex items-center">
         <small class="default-font text-muted">© 2020-{{ currentYear }} <span class="customLink"><a href="https://hdwallet.io" target="_blank">hdwallet.io</a></span></small>
       </div>
       <div class="flex-none flex gap-2.5">
         <button type="button" class="custom-button" (click)="donation()">Donation</button>
-        <a target="_blank" href="https://talonlab.gitbook.io/hdwallet/manual/dumps">
-          <button type="button" class="custom-button">Help</button>
-        </a>
+        <a class="custom-button" target="_blank" rel="noopener" href="https://github.com/hdwallet-io/hdwallet-online#readme">Help</a>
       </div>
     </div>
   </fieldset>
 </div>
 
 <custom-modal #donationModal [customContentClass]="{ 'max-sm:w-[90%] max-xl:w-[80%] w-[70%]': true }">
-  <app-donation [main]="main"></app-donation>
+  <app-donation></app-donation>
 </custom-modal>
 <custom-modal #shareModal [customContentStyle]="{ 'width': '90%' }">
   <app-share></app-share>

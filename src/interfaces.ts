@@ -22,19 +22,6 @@ export interface ComboboxInterface {
   value: any;
 }
 
-export interface DonationAddressInterface {
-  cryptocurrency: string;
-  symbol: string;
-  address: string;
-  defaultAddress: string;
-  addressType?: string;
-}
-
-export interface DonationInterface {
-  publicKeys: Array<DictionaryInterface>;
-  addresses: Array<DonationAddressInterface>;
-}
-
 export interface EntropyInterface {
   client: string;
   strength: number;

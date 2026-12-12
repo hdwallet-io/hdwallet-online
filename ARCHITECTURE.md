@@ -30,14 +30,15 @@ src/
 ├── styles.css                global styles for inputs, buttons, cards… built on theme.css
 ├── consts.ts                 fixed option lists (changes, roles, semantics, …)
 ├── interfaces.ts             shared TypeScript types
-├── utils.ts                  formatting, JSON/CSV highlighting, file saving
+├── utils.ts                  formatting, escaped JSON/CSV highlighting, file saving
+├── libs/bip38.ts             BIP38 decryption of `6P...` keys (checked against the spec's test vectors)
 └── app/
     ├── app.routes.ts         /dumps/:ecc/:symbol and /tools/:tool
     ├── common/               reusable UI: dropdown, modal, numbered step card
     ├── services/
-    │   ├── terminal          stream of messages for the output pane
+    │   ├── terminal          stream of messages for the output pane, and the current run's progress
     │   ├── group-box         which card shows a warning or error border
-    │   ├── storage           localStorage helpers
+    │   ├── storage           localStorage and sessionStorage helpers
     │   └── disabled-state    locks the form until the disclaimer is accepted
     └── main/
         ├── main.component    two-column layout
@@ -123,6 +124,18 @@ When a link is opened, `applyQueryParams` fills the form in dependency order (sc
 derivation, output). A value that is not offered falls back to the default with a warning in the output
 pane. `generate=true` or `save=true` runs it straight away.
 
+## Keeping secrets safe
+
+- **Output pane:** results are rendered from escaped HTML through Angular's sanitizer, never written
+  as raw `innerHTML`, so nothing from a link can run as script.
+- **Share:** fields marked `sensitive` in `dumps.fields.ts` (mnemonic, seed, private keys, WIF,
+  passphrase, ...) are left out of the link until the user ticks them, and a warning names them.
+- **Links opened before the disclaimer** are parked in sessionStorage, which the browser drops with
+  the tab.
+- **Analytics** is told the page path only, in `index.html` and on every navigation in
+  `app.component.ts`.
+- **Random passphrases** use `crypto.getRandomValues`.
+
 ## Common changes
 
 **Add a field to a source.** Define the field once in `FIELDS` (`dumps.fields.ts`), then add it to the
@@ -130,6 +143,9 @@ source's `fields` list in `dumps.sources.ts`. The card, validation, URL and Shar
 
 **Add a source.** Add an entry to the family in `SOURCES`, then handle its `from` key in
 `createHDWallet` (`dumps.generator.ts`).
+
+**Add a field that holds a secret.** Mark it `secret: true` (monospace) and, if it can move funds,
+`sensitive: true` so Share leaves it out by default.
 
 **Change what a dropdown offers.** Edit its function in `dumps.options.ts`. The same function is used to
 render the dropdown and to check values coming from a link.
