@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, OnInit, Output, signal } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, OnInit, Output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
@@ -21,8 +21,8 @@ import {
   defaultDerivation, defaultHDFor, defaultInclude, defaultPublicKeyType, defaultSemantic, defaultSymbolFor,
   DERIVATIONS, derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
 } from './dumps.options';
-import { DERIVATION_FIELDS, DerivationField, pathDiagram } from './dumps.derivation';
-import { applyDerivation, createHDWallet, streamDumps } from './dumps.generator';
+import { DERIVATION_FIELDS, DerivationField, pathDiagram, PathSegment } from './dumps.derivation';
+import { applyDerivation, createHDWallet, expectedDumps, streamDumps } from './dumps.generator';
 
 /** The four cards of the form. Errors and warnings are pinned to one of them. */
 export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
@@ -82,7 +82,8 @@ export class DumpsComponent implements OnInit {
     public groupBoxService: GroupBoxService,
     private storageService: StorageService,
     private activatedRoute: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private elementRef: ElementRef<HTMLElement>
   ) {
     this.form = createDumpsForm(formBuilder);
     this.selectSymbol('BTC');
@@ -212,6 +213,28 @@ export class DumpsComponent implements OnInit {
 
   labelOf(key: FieldKey): string {
     return key === 'wif' && this.state().bip38 ? 'Encrypted WIF (BIP38 decryption coming soon)' : FIELDS[key].label;
+  }
+
+  /** The field being edited, so the path diagram can highlight its level. */
+  readonly focusedField = signal<FieldKey | null>(null);
+
+  /** Jumps from a level of the path diagram to the field that sets it; dropdowns open right away. */
+  focusField(key: FieldKey): void {
+    const field = this.elementRef.nativeElement.querySelector(`[data-field="${key}"]`);
+    const input = field?.querySelector('input');
+    if (input) {
+      input.focus();
+      input.select();
+    } else if (field) {
+      field.querySelector('button')?.focus();
+      // Open after this click has finished bubbling, or the dropdown closes itself as an outside click
+      setTimeout(() => field.querySelector<HTMLElement>('.custom-combobox')?.click());
+    }
+  }
+
+  segmentTitle(segment: PathSegment): string {
+    if (!segment.field) return `Fixed by ${this.state().derivation}`;
+    return `${segment.hardened ? 'Hardened · ' : ''}Edit ${FIELDS[segment.field].label}`;
   }
 
   /** Keys and paths get the full row; short indexes share it. */
@@ -375,10 +398,10 @@ export class DumpsComponent implements OnInit {
     }
 
     this.isLoading.set(true);
-    this.terminalService.stopDerivation.set(false);
+    this.terminalService.startRun(`${data.hd} · ${getCryptocurrency(data.symbol).NAME}`, expectedDumps(hdwallet, data));
     try {
       const dumps = await streamDumps(hdwallet, data, {
-        onDump: (dump: DictionaryInterface) => this.terminalService.update(dump, data.format),
+        onDump: (dump: DictionaryInterface) => this.terminalService.result(dump, data.format),
         isStopped: () => this.terminalService.stopDerivation()
       });
       if (mode === 'save' && hdwallet.derivation) {
@@ -390,7 +413,7 @@ export class DumpsComponent implements OnInit {
       this.fail('output', error);
     } finally {
       this.isLoading.set(false);
-      this.terminalService.stopDerivation.set(true);
+      this.terminalService.endRun();
     }
   }
 

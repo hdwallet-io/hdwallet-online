@@ -4,7 +4,7 @@
   <ng-template #field let-key="key" let-locked="locked" let-input="input">
     @switch (inputOf(key, input)) {
       @case ('select') {
-        <fieldset class="field" [disabled]="isLocked(key, locked)">
+        <fieldset class="field" [attr.data-field]="key" [disabled]="isLocked(key, locked)" (focusin)="focusedField.set(key)" (focusout)="focusedField.set(null)">
           <label class="uppercase">{{ def(key).label }}</label>
           <custom-combobox [customOptions]="optionsOf(key)" [formControlName]="key"></custom-combobox>
         </fieldset>
@@ -18,7 +18,7 @@
         </fieldset>
       }
       @default {
-        <fieldset class="field" [class.col-span-full]="isWide(key)" [disabled]="locked">
+        <fieldset class="field" [attr.data-field]="key" [class.col-span-full]="isWide(key)" [disabled]="locked" (focusin)="focusedField.set(key)" (focusout)="focusedField.set(null)">
           <label class="uppercase">{{ labelOf(key) }}</label>
           <input type="text" class="custom-input" [class.mono]="def(key).secret" [formControlName]="key"
                  [placeholder]="def(key).placeholder ?? ''" autocomplete="off" spellcheck="false">
@@ -48,7 +48,10 @@
   <!-- 3. Derivation: which paths to walk -->
   <app-step-card [step]="3" title="Derivation" [subtitle]="derivable() ? state().derivation : ''" [status]="cardStatus('derivation')">
     @if (diagram(); as diagram) {
-      <span header class="path-text mono" [title]="diagram.path">{{ diagram.path }}</span>
+      <div header class="flex items-center gap-2 min-w-0">
+        <span class="path-count">{{ diagram.count }} {{ diagram.count === 1 ? 'path' : 'paths' }}</span>
+        <span class="path-text mono" [title]="diagram.path">{{ diagram.path }}</span>
+      </div>
     }
     @if (derivable()) {
       <div class="flex flex-wrap gap-0.5" role="tablist">
@@ -69,12 +72,15 @@
           @for (segment of diagram.segments; track $index) {
             <span class="path-link"></span>
             <div class="path-node">
-              <span class="path-chip" [class.range]="segment.isRange">
+              <button type="button" class="path-chip" [class.range]="segment.isRange" [class.fixed]="!segment.field"
+                      [class.focused]="segment.field && segment.field === focusedField()"
+                      [disabled]="!segment.field" [title]="segmentTitle(segment)"
+                      (click)="segment.field && focusField(segment.field)">
                 {{ segment.value }}{{ segment.hardened ? "'" : '' }}
                 @if (segment.hardened) {
                   <svg class="path-lock" viewBox="0 0 24 24" aria-label="hardened"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                 }
-              </span>
+              </button>
               <span class="path-label">{{ segment.label }}</span>
             </div>
           }
@@ -89,7 +95,7 @@
 
       <p class="hint">
         <svg class="hint-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        hardened · ranges like <span class="mono">0-10</span> walk every index in between
+        hardened · click a level to edit it · ranges like <span class="mono">0-10</span> walk every index in between
       </p>
     } @else {
       <p class="hint">{{ sourceLabel() }} is a single key without children, so it is dumped as it is.</p>

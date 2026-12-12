@@ -8,6 +8,65 @@ pre {
   word-wrap: break-word;
 }
 
+/* Syntax colors (classes come from utils.ts) */
+pre ::ng-deep .tok-key { color: var(--hd-code-key); }
+pre ::ng-deep .tok-string { color: var(--hd-code-value); }
+pre ::ng-deep .tok-literal { color: var(--hd-code-literal); }
+pre ::ng-deep .tok-punct { color: var(--hd-code-punctuation); }
+pre ::ng-deep .tok-warning { color: var(--hd-warning); font-weight: 600; }
+pre ::ng-deep .tok-error { color: var(--hd-danger); font-weight: 600; }
+
+.placeholder,
+.placeholder ::ng-deep span {
+  color: var(--hd-code-placeholder) !important;
+  user-select: none;
+}
+
+/* One result per block, with a copy button on hover */
+
+.entry {
+  position: relative;
+  padding: 2px 0;
+}
+
+.entry + .entry {
+  border-top: 1px dashed var(--hd-border-subtle);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+.entry.csv + .entry.csv {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.entry-copy {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--hd-radius-chip);
+  border: 1px solid var(--hd-border);
+  background-color: var(--hd-surface);
+  color: var(--hd-muted);
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.entry:hover .entry-copy,
+.entry-copy:focus-visible {
+  opacity: 1;
+}
+
+.entry-copy:hover {
+  color: var(--hd-text);
+}
+
+/* Header */
+
 .status-dot {
   width: 8px;
   height: 8px;
@@ -17,6 +76,7 @@ pre {
 }
 
 .status-dot.running {
+  background-color: var(--hd-accent);
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -40,4 +100,33 @@ pre {
 .terminal-close:hover {
   background-color: var(--hd-danger-soft);
   color: var(--hd-danger);
+}
+
+.progress {
+  flex: none;
+  height: 2px;
+  background-color: var(--hd-border-subtle);
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: var(--hd-accent);
+  transition: width 0.15s ease;
+}
+
+.jump-latest {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hd-border-strong);
+  background-color: var(--hd-surface);
+  color: var(--hd-text);
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }

@@ -52,61 +52,43 @@ export function replaceHyphen2Underscore(dictionary: DictionaryInterface): Dicti
   return resultDictionary;
 }
 
-export function syntaxJSONHighlight(
-  data: any, key: string = 'var(--hd-code-key)', valueFirst: string = 'var(--hd-code-value)', valueSecond: string = 'var(--hd-code-literal)'
-): string {
-  if (typeof data !== 'string') {
-    data = JSON.stringify(data, undefined, 2);
-  }
-  data = data.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return data.replace(
-    /("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false|null)\b|\b\d+(\.\d+)?\b|[{}[\],:]/g,
-    function (match: string, p1: string, p2: string, p3: string): string {
-      let style: string = '';
+/** Escapes text for safe use inside HTML. Everything shown in the output pane goes through this. */
+export function escapeHTML(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
-      if (p1 && p3) {
-        return `<code style="color: ${key};">${p1}</code><code style="color: ${valueFirst};">:</code>`;
-      } else if (p1) {
-        style = `color: ${valueFirst};`;
-        return `<code style="${style}">${p1}</code>`;
-      } else if (/true|false/.test(match)) {
-        style = `color: ${valueSecond};`;
-      } else if (/null/.test(match)) {
-        style = `color: ${valueSecond};`;
-      } else if (/\b\d+(\.\d+)?\b/.test(match)) {
-        style = `color: ${valueSecond};`;
-      } else if (/[{}[\],:]/.test(match)) {
-        style = `color: ${valueFirst};`;
-      }
-      return `<code style="${style}">${match}</code>`;
+/**
+ * Colors JSON for the output pane with token classes (`tok-key`, `tok-string`,
+ * `tok-literal`, `tok-punct`) styled from the theme. Every token is escaped as
+ * it is wrapped, and only whitespace is left between tokens.
+ */
+export function syntaxJSONHighlight(data: any): string {
+  const json: string = JSON.stringify(data, undefined, 2) ?? 'null';
+  return json.replace(
+    /("(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[{}[\],:]/g,
+    (match: string, quoted?: string, colon?: string): string => {
+      if (quoted && colon) return `<span class="tok-key">${escapeHTML(quoted)}</span><span class="tok-punct">:</span>`;
+      if (quoted) return `<span class="tok-string">${escapeHTML(quoted)}</span>`;
+      if (/^[{}[\],:]$/.test(match)) return `<span class="tok-punct">${match}</span>`;
+      return `<span class="tok-literal">${match}</span>`;
     }
   );
 }
 
-export function syntaxCSVHighlight(data: any): string {
-  let result: string = '';
-  const pathRegex = /^m(\/(\d+(-\d+)?'?)?)+$/;
-  function applyStyle(value: any): string {
-    if (typeof value === 'string') {
-      if (pathRegex.test(value)) {
-        return `<code style="color: var(--hd-code-key); letter-spacing: 0">${value}</code>`;
-      } else {
-        return `<code style="color: var(--hd-code-value);">${value}</code>`;
-      }
-    } else if (typeof value === 'number') {
-      return `<code style="color: var(--hd-code-literal);">${value}</code>`;
-    } else if (typeof value === 'boolean') {
-      return `<code style="color: var(--hd-code-literal);">${value}</code>`;
-    } else if (value === null || value === 'null') {
-      return `<code style="color: var(--hd-code-literal);">null</code>`;
-    } else if (Array.isArray(value) || typeof value === 'object') {
-      return `<span>${syntaxJSONHighlight(value).replace(/\s+/g, ' ')}</span>`;
-    } else {
-      return String(value);
+/** Colors one CSV row (an object of columns) for the output pane; cells are joined with `, `. */
+export function syntaxCSVHighlight(row: any): string {
+  const path = /^m(\/(\d+(-\d+)?'?)?)+$/;
+  return Object.values(row).map((cell: any): string => {
+    if (typeof cell === 'string') {
+      return `<span class="${path.test(cell) ? 'tok-key' : 'tok-string'}">${escapeHTML(cell)}</span>`;
     }
-  }
-  result = Object.values(data).map(cell => applyStyle(cell)).join(', ');
-  return result;
+    if (cell === null || ['number', 'boolean'].includes(typeof cell)) {
+      return `<span class="tok-literal">${escapeHTML(cell)}</span>`;
+    }
+    return syntaxJSONHighlight(cell).replace(/\s+/g, ' ');
+  }).join('<span class="tok-punct">, </span>');
 }
 
 export function convertToWords(value: number): string {

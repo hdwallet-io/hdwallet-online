@@ -45,7 +45,7 @@ fieldset[disabled] .tab-item {
 /* Path diagram: m → 44' → 0' → 0' → 0 → 0-10 */
 
 .path-text {
-  max-width: 50%;
+  max-width: 260px;
   padding: 3px 8px;
   border-radius: var(--hd-radius-chip);
   background-color: var(--hd-field);
@@ -79,6 +79,35 @@ fieldset[disabled] .tab-item {
   border: 1px solid var(--hd-border);
   background-color: var(--hd-field);
   color: var(--hd-text);
+  white-space: nowrap;
+}
+
+button.path-chip {
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button.path-chip:hover,
+.path-chip.focused {
+  border-color: var(--hd-accent);
+  box-shadow: 0 0 0 3px var(--hd-accent-soft);
+}
+
+.path-chip.fixed {
+  color: var(--hd-muted);
+  cursor: help;
+  pointer-events: auto;
+}
+
+.path-chip.fixed:hover {
+  border-color: var(--hd-border);
+  box-shadow: none;
+}
+
+.path-count {
+  font-size: 11px;
+  color: var(--hd-faint);
   white-space: nowrap;
 }
 

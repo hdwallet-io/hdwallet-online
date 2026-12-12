@@ -91,6 +91,11 @@ function defaultSemanticForHD(hd: string): string {
   return 'p2pkh';
 }
 
+/** How many concrete paths a derivation walks: the product of its range sizes. */
+export function countPaths(levels: PathLevel[]): number {
+  return levels.reduce((total: number, level: PathLevel) => level.length === 3 ? total * (level[1] - level[0] + 1) : total, 1);
+}
+
 export function isDerivable(data: DumpsInterface): boolean {
   return findSource(data.hd, data.from)?.derivable ?? false;
 }
@@ -155,6 +160,13 @@ function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterfac
     return row;
   }
   return hdwallet.getDump(['root', ...(data.exclude ?? '').split(',')]);
+}
+
+/** How many dumps streamDumps() will emit: the root dump (JSON, unless excluded) plus one per path. */
+export function expectedDumps(hdwallet: HDWallet, data: DumpsInterface): number {
+  if (!hdwallet.derivation) return 1;
+  const root = data.format === 'json' && !(data.exclude ?? '').split(',').includes('root') ? 1 : 0;
+  return root + countPaths(hdwallet.derivation.getDerivations() as PathLevel[]);
 }
 
 export interface StreamOptions {
