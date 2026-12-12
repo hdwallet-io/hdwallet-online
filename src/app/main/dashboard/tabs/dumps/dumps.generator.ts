@@ -1,0 +1,210 @@
+/**
+ * Turns a submitted Dumps form into key/address dumps using @hdwallet/core.
+ *
+ * Generation happens in three steps, each of which can fail on its own so the
+ * UI can point at the card that caused the problem:
+ *
+ *   1. createHDWallet()   builds the wallet from the selected source   (Source card)
+ *   2. applyDerivation()  attaches the derivation path, with ranges     (Derivation card)
+ *   3. streamDumps()      walks every path in the ranges, one at a time (Output card)
+ *
+ * Nothing here touches Angular, so it can be read and tested on its own.
+ */
+
+import { HDWallet } from '@hdwallet/core';
+import { Cryptocurrency, getCryptocurrency } from '@hdwallet/core/cryptocurrencies';
+import { DERIVATIONS, Derivation } from '@hdwallet/core/derivations';
+import { ECCS } from '@hdwallet/core/eccs';
+import { ENTROPIES } from '@hdwallet/core/entropies';
+import { HDS } from '@hdwallet/core/hds';
+import { MNEMONICS } from '@hdwallet/core/mnemonics';
+import { SEEDS } from '@hdwallet/core/seeds';
+
+import { DictionaryInterface, DumpsInterface } from '../../../../../interfaces';
+import { isShelley } from './dumps.options';
+import { findSource } from './dumps.sources';
+
+/** One level of a derivation path: `[index, hardened]`, or `[start, end, hardened]` for a range. */
+export type PathLevel = [number, boolean] | [number, number, boolean];
+
+export function createHDWallet(data: DumpsInterface): HDWallet {
+  // Only Shelley addresses take an address type and staking key; Byron rejects them
+  const shelley = data.hd === 'Cardano' && isShelley(data);
+  const hdwallet = new HDWallet(getCryptocurrency(data.symbol), {
+    ecc: ECCS.getECCClass(data.ecc),
+    hd: HDS.getHDClass(data.hd),
+    network: data.network,
+    language: data.language,
+    publicKeyType: data.publicKeyType,
+    passphrase: data.passphrase,
+    cardanoType: data.cardanoType,
+    addressType: shelley ? data.addressType : undefined,
+    stakingPublicKey: shelley ? data.stakingPublicKey : undefined,
+    mode: data.mode,
+    mnemonicType: data.mnemonicType,
+    checksum: data.checksum,
+    paymentID: data.paymentID,
+    semantic: data.semantic || defaultSemanticForHD(data.hd)
+  });
+
+  switch (data.from) {
+    case 'entropy':
+      hdwallet.fromEntropy(new (ENTROPIES.getEntropyClass(data.client))(data.entropy));
+      break;
+    case 'mnemonic':
+      hdwallet.fromMnemonic(new (MNEMONICS.getMnemonicClass(data.client))(data.mnemonic, { mnemonicType: data.mnemonicType }));
+      break;
+    case 'seed':
+      hdwallet.fromSeed(new (SEEDS.getSeedClass(data.client))(data.seed));
+      break;
+    case 'xprivate-key':
+      hdwallet.fromXPrivateKey(data.xprivateKey, true, data.strict);
+      break;
+    case 'xpublic-key':
+      hdwallet.fromXPublicKey(data.xpublicKey, true, data.strict);
+      break;
+    case 'private-key':
+      hdwallet.fromPrivateKey(data.privateKey);
+      break;
+    case 'public-key':
+      hdwallet.fromPublicKey(data.publicKey);
+      break;
+    case 'wif':
+      hdwallet.fromWIF(data.wif);
+      break;
+    case 'spend-private-key':
+      hdwallet.fromSpendPrivateKey(data.spendPrivateKey);
+      break;
+    case 'watch-only':
+      hdwallet.fromWatchOnly(data.viewPrivateKey, data.spendPublicKey);
+      break;
+  }
+  // Fail here, on the Source card, rather than later while dumping
+  hdwallet.getDump();
+  return hdwallet;
+}
+
+/** Older links may omit the semantic; fall back to the one the HD standard implies. */
+function defaultSemanticForHD(hd: string): string {
+  if (hd === 'BIP49') return 'p2wpkh-in-p2sh';
+  if (['BIP84', 'BIP141'].includes(hd)) return 'p2wpkh';
+  return 'p2pkh';
+}
+
+export function isDerivable(data: DumpsInterface): boolean {
+  return findSource(data.hd, data.from)?.derivable ?? false;
+}
+
+/** Builds a derivation from the form. Index fields may hold ranges such as `0-10`. */
+export function createDerivation(data: DumpsInterface): Derivation {
+  const cryptocurrency: typeof Cryptocurrency = getCryptocurrency(data.symbol);
+  return new (DERIVATIONS.getDerivationClass(data.derivation))({
+    coinType: cryptocurrency.COIN_TYPE,
+    account: data.account,
+    change: data.change,
+    role: data.role,
+    address: data.address,
+    path: data.path,
+    minor: data.minor,
+    major: data.major,
+    ecc: cryptocurrency.ECC.NAME
+  });
+}
+
+export function applyDerivation(hdwallet: HDWallet, data: DumpsInterface): void {
+  if (isDerivable(data)) {
+    hdwallet.fromDerivation(createDerivation(data));
+  }
+}
+
+/** Builds the derivation for one concrete path picked out of the ranges. */
+function derivationAt(data: DumpsInterface, levels: Array<[number, boolean]>): Derivation {
+  const cryptocurrency: typeof Cryptocurrency = getCryptocurrency(data.symbol);
+  const DerivationClass = DERIVATIONS.getDerivationClass(data.derivation);
+  const at = (position: number): number => levels[position][0];
+  switch (data.derivation) {
+    case 'BIP44':
+    case 'BIP49':
+    case 'BIP84':
+    case 'BIP86':
+    case 'CIP1852':
+      // m / purpose' / coin' / account' / change|role / address
+      return new DerivationClass({ coinType: cryptocurrency.COIN_TYPE, account: at(2), change: at(3), role: at(3), address: at(4) });
+    case 'Electrum':
+      return new DerivationClass({ change: at(0), address: at(1) });
+    case 'Monero':
+      return new DerivationClass({ minor: at(0), major: at(1) });
+    case 'HDW':
+      return new DerivationClass({ account: at(0), ecc: at(1), address: at(2) });
+    default:
+      return new DerivationClass({
+        path: 'm/' + levels.map(([index, hardened]) => hardened ? `${index}'` : `${index}`).join('/')
+      });
+  }
+}
+
+/** Picks the requested columns (CSV) or drops the excluded keys (JSON) from a dump. */
+function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterface {
+  if (data.format === 'csv') {
+    const dump = hdwallet.getDump(['root']);
+    const row: DictionaryInterface = {};
+    for (const column of data.include.split(',')) {
+      const [group, key] = column.split(':');
+      row[column] = key ? dump[group][key] : dump[group];
+    }
+    return row;
+  }
+  return hdwallet.getDump(['root', ...(data.exclude ?? '').split(',')]);
+}
+
+export interface StreamOptions {
+  /** Called for every dump as soon as it is ready. */
+  onDump: (dump: DictionaryInterface) => void;
+  /** Checked before each path; return true to stop early. */
+  isStopped: () => boolean;
+}
+
+/**
+ * Emits the root dump (JSON only, unless `root` is excluded) and then one dump
+ * per path in the derivation ranges, yielding to the browser between paths so
+ * the output streams in and Stop stays responsive. Returns every dump emitted.
+ */
+export async function streamDumps(hdwallet: HDWallet, data: DumpsInterface, options: StreamOptions): Promise<DictionaryInterface[]> {
+  const dumps: DictionaryInterface[] = [];
+  const emit = (dump: DictionaryInterface): void => {
+    dumps.push(dump);
+    options.onDump(dump);
+  };
+
+  if (!hdwallet.derivation) {
+    emit(hdwallet.getDump((data.exclude ?? '').split(',')));
+    return dumps;
+  }
+
+  if (data.format === 'json' && !(data.exclude ?? '').split(',').includes('root')) {
+    emit(hdwallet.getDump(['derivation', ...(data.exclude ?? '').split(',')]));
+  }
+
+  const walk = async (remaining: PathLevel[], picked: Array<[number, boolean]>): Promise<void> => {
+    if (options.isStopped()) return;
+    if (remaining.length === 0) {
+      hdwallet.updateDerivation(derivationAt(data, picked));
+      const dump = shapeDump(hdwallet, data);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      emit(dump);
+      return;
+    }
+    const [level, ...rest] = remaining;
+    if (level.length === 3) {
+      const [start, end, hardened] = level;
+      for (let index = start; index <= end; index++) {
+        await walk(rest, [...picked, [index, hardened]]);
+      }
+    } else {
+      await walk(rest, [...picked, level]);
+    }
+  };
+
+  await walk(hdwallet.derivation.getDerivations() as PathLevel[], []);
+  return dumps;
+}

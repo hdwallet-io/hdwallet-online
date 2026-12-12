@@ -4,6 +4,7 @@ import { NgIf } from '@angular/common';
 
 import { DictionaryInterface } from '../../../../interfaces';
 import { copyToClipboard, toLowerCase, toTitleCase, toUpperCase } from '../../../../utils';
+import { FieldKey, FIELDS } from '../tabs/dumps/dumps.fields';
 
 const endpoint: string = 'https://hdwallet.online/dumps';
 
@@ -90,21 +91,9 @@ export class ShareComponent {
     }, 1000);
   }
 
+  /** URL name of a form field, e.g. `xprivateKey` → `xprivate-key`. */
   normalizeKey(key: string): string {
-    if (key === 'mnemonicType') return 'mnemonic-type';
-    if (key === 'xprivateKey') return 'xprivate-key';
-    if (key === 'xpublicKey') return 'xpublic-key';
-    if (key === 'privateKey') return 'private-key';
-    if (key === 'publicKey') return 'public-key';
-    if (key === 'spendPrivateKey') return 'spend-private-key';
-    if (key === 'viewPrivateKey') return 'view-private-key';
-    if (key === 'spendPublicKey') return 'spend-public-key';
-    if (key === 'publicKeyType') return 'public-key-type';
-    if (key === 'paymentID') return 'payment-id';
-    if (key === 'cardanoType') return 'cardano-type';
-    if (key === 'addressType') return 'address-type';
-    if (key === 'stakingPublicKey') return 'staking-public-key';
-    if (key === 'customClient') return 'custom-client';
-    return key.toLowerCase();
+    return FIELDS[key as FieldKey]?.param ?? key.toLowerCase();
   }
+
 }

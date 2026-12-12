@@ -1,6 +1,5 @@
-import {
-  AfterViewInit, Component, computed, ElementRef, Renderer2, Signal
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Renderer2 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { NgClass } from '@angular/common';
 
@@ -20,10 +19,6 @@ import { DictionaryInterface } from '../../../interfaces';
 })
 export class TerminalComponent implements AfterViewInit {
 
-  terminalOutputWithOperations: Signal<void> = computed((): void => {
-    this.output(this.terminalService.data());
-  });
-
   constructor(
     public storageService: StorageService,
     public terminalService: TerminalService,
@@ -31,7 +26,9 @@ export class TerminalComponent implements AfterViewInit {
     private renderer2: Renderer2,
     private elementRef: ElementRef,
     private activatedRoute: ActivatedRoute
-  ) { }
+  ) {
+    this.terminalService.messages.pipe(takeUntilDestroyed()).subscribe((message) => this.output(message));
+  }
 
   ngAfterViewInit() {
     this.updatePreInnerHTML(this.storageService.getStorage('terminal'));
@@ -90,9 +87,7 @@ export class TerminalComponent implements AfterViewInit {
     this.groupBoxService.clear();
     this.terminalService.clear();
     this.storageService.clearStorage('terminal');
-    this.terminalOutputWithOperations = computed((): void => {
-      this.output(this.terminalService.data());
-    });
+    this.updatePreInnerHTML('');
   }
 
   limitLines(data: string): string {
