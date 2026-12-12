@@ -1,5 +1,5 @@
 {
-  "name": "hdwallet",
+  "name": "hdwallet-online",
   "version": "1.0.0-beta.11",
   "scripts": {
     "ng": "ng",
@@ -16,6 +16,7 @@
     "@angular/forms": "^20.0.0",
     "@angular/platform-browser": "^20.0.0",
     "@angular/router": "^20.0.0",
+    "@hdwallet/core": "1.0.0-beta.12",
     "@tailwindcss/postcss": "^4.1.10",
     "angularx-qrcode": "^20.0.0",
     "bip38": "^3.1.1",
