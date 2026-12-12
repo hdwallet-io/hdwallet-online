@@ -15,9 +15,11 @@ import { TerminalService } from '../../../../../services/terminal/terminal.servi
 import { GroupBoxService } from '../../../../../services/group-box/group-box.service';
 import { StorageService } from '../../../../../services/storage/storage.service';
 
+import { StepCardComponent } from '../../../../../common/step-card/step-card.component';
 @Component({
   selector: 'app-mnemonic',
   imports: [
+    StepCardComponent,
     CommonModule,
     ReactiveFormsModule,
     CustomComboboxComponent,

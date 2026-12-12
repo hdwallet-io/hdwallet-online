@@ -16,7 +16,7 @@ export type FieldKey =
   | 'xprivateKey' | 'xpublicKey' | 'strict' | 'privateKey' | 'publicKey' | 'wif' | 'bip38'
   | 'spendPrivateKey' | 'viewPrivateKey' | 'spendPublicKey' | 'paymentID'
   | 'passphrase' | 'publicKeyType' | 'semantic' | 'mode'
-  | 'cardanoType' | 'addressType' | 'stakingPublicKey'
+  | 'cardanoType' | 'addressType' | 'stakingPublicKey' | 'bounceable'
   // Derivation
   | 'derivation' | 'path' | 'customClient' | 'account' | 'change' | 'role' | 'address' | 'minor' | 'major'
   // Output
@@ -95,6 +95,7 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
   mode: { label: 'Mode', input: 'select', param: 'mode', initial: 'standard', validators: [required] },
   cardanoType: { label: 'Cardano Type', input: 'select', param: 'cardano-type', initial: 'shelley-icarus', validators: [required] },
   addressType: { label: 'Address Type', input: 'select', param: 'address-type', initial: 'payment', validators: [required] },
+  bounceable: { label: 'Bounceable', input: 'checkbox', param: 'bounceable', initial: false },
   stakingPublicKey: { label: 'Staking Public Key', input: 'text', param: 'staking-public-key', initial: null, secret: true, validators: [required] },
 
   derivation: { label: 'Derivation', input: 'select', param: 'derivation', initial: 'BIP44', validators: [required] },

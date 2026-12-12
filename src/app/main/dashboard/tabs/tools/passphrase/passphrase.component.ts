@@ -14,9 +14,11 @@ import { GroupBoxService } from '../../../../../services/group-box/group-box.ser
 import { StorageService } from '../../../../../services/storage/storage.service';
 import { DictionaryInterface, PassphraseInterface } from '../../../../../../interfaces';
 
+import { StepCardComponent } from '../../../../../common/step-card/step-card.component';
 @Component({
   selector: 'app-passphrase',
   imports: [
+    StepCardComponent,
     CommonModule,
     ReactiveFormsModule
   ],

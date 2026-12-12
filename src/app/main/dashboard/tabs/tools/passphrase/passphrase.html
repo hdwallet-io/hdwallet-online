@@ -1,42 +1,18 @@
-<fieldset class="custom-groupbox mt-0" style="margin-top: 0;" [ngStyle]="{ 'border-color': groupBoxService.box.name === 'passphrase' ? groupBoxService.box.flag : groupBoxService.box.color }">
-  <legend class="uppercase">Passphrase</legend>
-  <div class="description-font mb-2">
-    Produces randomized, secure phrases to extend mnemonic security. Ideal for safeguarding wallet backups and cryptographic seeds.
-  </div>
-  <form class="grid grid-cols-[auto_1fr_auto] max-xl:grid-cols-[auto_1fr] gap-2.5"
+<app-step-card [step]="4" title="Passphrase" subtitle="Random characters to add on top of a mnemonic" [status]="groupBoxService.statusOf('passphrase')">
+  <form class="grid grid-cols-[auto_120px_1fr] max-xl:grid-cols-[auto_1fr] items-end gap-x-4 gap-y-2.5"
         [formGroup]="passphraseFormGroup" (ngSubmit)="generatePassphrase(passphraseFormGroup.value)">
-    <div class="grid grid-cols-2 grid-rows-2 gap-2.5">
-      <!-- Passphrase - Upper Case -->
-      <fieldset class="custom-checkbox">
-        <input type="checkbox" formControlName="upperCase">
-        <label class="ml-2">Upper Case</label>
-      </fieldset>
-      <!-- Passphrase - Numbers -->
-      <fieldset class="custom-checkbox">
-        <input type="checkbox" formControlName="numbers">
-        <label class="ml-2">Numbers</label>
-      </fieldset>
-      <!-- Passphrase - Lower Case -->
-      <fieldset class="custom-checkbox">
-        <input type="checkbox" formControlName="lowerCase">
-        <label class="ml-2">Lower Case</label>
-      </fieldset>
-      <!-- Passphrase - Characters -->
-      <fieldset class="custom-checkbox">
-        <input type="checkbox" formControlName="characters">
-        <label class="ml-2">Characters</label>
-      </fieldset>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+      <label class="custom-checkbox gap-2"><input type="checkbox" formControlName="upperCase"><span>Upper case</span></label>
+      <label class="custom-checkbox gap-2"><input type="checkbox" formControlName="numbers"><span>Numbers</span></label>
+      <label class="custom-checkbox gap-2"><input type="checkbox" formControlName="lowerCase"><span>Lower case</span></label>
+      <label class="custom-checkbox gap-2"><input type="checkbox" formControlName="characters"><span>Symbols</span></label>
     </div>
-    <!-- Passphrase - Length -->
-    <fieldset>
+    <fieldset class="field">
       <label class="uppercase">Length</label>
-      <input type="text" class="custom-input" formControlName="length">
+      <input type="text" class="custom-input" formControlName="length" autocomplete="off">
     </fieldset>
-    <!-- Passphrase - Generate -->
-    <fieldset class="max-xl:col-span-full" [disabled]="isLoading">
-      <div class="flex items-end justify-end h-full">
-        <button type="submit" class="custom-button-success uppercase">Generate</button>
-      </div>
+    <fieldset class="flex justify-end max-xl:col-span-full" [disabled]="isLoading">
+      <button type="submit" class="custom-button-success">Generate</button>
     </fieldset>
   </form>
-</fieldset>
+</app-step-card>

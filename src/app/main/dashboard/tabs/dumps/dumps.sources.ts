@@ -43,26 +43,28 @@ const semantic: SourceField = { key: 'semantic' };
 /** Single keys only carry a semantic on BIP141, where it picks the script type. */
 const semanticForKeys: SourceField = { key: 'semantic', locked: (state: DumpsState) => state.hd !== 'BIP141' };
 const passphrase: SourceField = { key: 'passphrase' };
+/** With BIP38 ticked the WIF field takes an encrypted `6P...` key, unlocked with this passphrase. */
 const bip38Passphrase: SourceField = { key: 'passphrase', when: (state: DumpsState) => state.bip38 };
-/** BIP38 decryption is not wired up yet, so an encrypted WIF cannot be entered. */
-const wif: SourceField = { key: 'wif', locked: (state: DumpsState) => state.bip38 };
+const wif: SourceField = { key: 'wif' };
 const shelley: SourceField[] = [
   { key: 'addressType', when: isShelley },
   { key: 'stakingPublicKey', when: (state: DumpsState) => isShelley(state) && state.addressType === 'payment' }
 ];
 const paymentID: SourceField = { key: 'paymentID' };
+/** TON wallets can show bounceable (EQ...) instead of non-bounceable (UQ...) addresses. */
+const bounceable: SourceField = { key: 'bounceable', when: (state: DumpsState) => state.symbol === 'TON' };
 const k = (key: FieldKey): SourceField => ({ key });
 
 export const SOURCES: Record<HDFamily, SourceDef[]> = {
   bip: [
-    { key: 'entropy', label: 'Entropy', derivable: true, fields: [k('client'), k('entropy'), k('language'), passphrase, publicKeyType, semantic] },
-    { key: 'mnemonic', label: 'Mnemonic', derivable: true, fields: [k('client'), k('mnemonic'), passphrase, publicKeyType, semantic] },
-    { key: 'private-key', label: 'Private Key', derivable: false, fields: [k('privateKey'), publicKeyType, semanticForKeys] },
-    { key: 'public-key', label: 'Public Key', derivable: false, fields: [k('publicKey'), publicKeyType, semanticForKeys] },
-    { key: 'seed', label: 'Seed', derivable: true, fields: [k('client'), k('seed'), publicKeyType, semantic] },
-    { key: 'wif', label: 'WIF', derivable: false, excludeHDs: ['Algorand'], fields: [wif, k('bip38'), bip38Passphrase, publicKeyType, semanticForKeys] },
-    { key: 'xprivate-key', label: 'XPrivate Key', derivable: true, fields: [k('xprivateKey'), k('strict'), publicKeyType, semantic] },
-    { key: 'xpublic-key', label: 'XPublic Key', derivable: true, onlyHDs: ['Algorand', 'BIP32', 'BIP141'], fields: [k('xpublicKey'), k('strict'), publicKeyType, semantic] }
+    { key: 'entropy', label: 'Entropy', derivable: true, fields: [k('client'), k('entropy'), k('language'), passphrase, publicKeyType, semantic, bounceable] },
+    { key: 'mnemonic', label: 'Mnemonic', derivable: true, fields: [k('client'), k('mnemonic'), passphrase, publicKeyType, semantic, bounceable] },
+    { key: 'private-key', label: 'Private Key', derivable: false, fields: [k('privateKey'), publicKeyType, semanticForKeys, bounceable] },
+    { key: 'public-key', label: 'Public Key', derivable: false, fields: [k('publicKey'), publicKeyType, semanticForKeys, bounceable] },
+    { key: 'seed', label: 'Seed', derivable: true, fields: [k('client'), k('seed'), publicKeyType, semantic, bounceable] },
+    { key: 'wif', label: 'WIF', derivable: false, excludeHDs: ['Algorand'], fields: [wif, k('bip38'), bip38Passphrase, publicKeyType, semanticForKeys, bounceable] },
+    { key: 'xprivate-key', label: 'XPrivate Key', derivable: true, fields: [k('xprivateKey'), k('strict'), publicKeyType, semantic, bounceable] },
+    { key: 'xpublic-key', label: 'XPublic Key', derivable: true, onlyHDs: ['Algorand', 'BIP32', 'BIP141'], fields: [k('xpublicKey'), k('strict'), publicKeyType, semantic, bounceable] }
   ],
   cardano: [
     { key: 'entropy', label: 'Entropy', derivable: true, fields: [k('client'), k('entropy'), k('cardanoType'), k('language'), passphrase, ...shelley] },

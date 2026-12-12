@@ -21,11 +21,28 @@ import { MNEMONICS } from '@hdwallet/core/mnemonics';
 import { SEEDS } from '@hdwallet/core/seeds';
 
 import { DictionaryInterface, DumpsInterface } from '../../../../../interfaces';
+import { decryptBIP38 } from '../../../../../libs/bip38';
 import { isShelley } from './dumps.options';
 import { findSource } from './dumps.sources';
 
 /** One level of a derivation path: `[index, hardened]`, or `[start, end, hardened]` for a range. */
 export type PathLevel = [number, boolean] | [number, number, boolean];
+
+/**
+ * Replaces a BIP38-encrypted WIF with the plain WIF it protects, using the
+ * chosen network's prefixes. Throws on a wrong passphrase.
+ */
+export async function decryptWIF(data: DumpsInterface): Promise<DumpsInterface> {
+  if (data.from !== 'wif' || !data.bip38) return data;
+  if (!data.passphrase) throw new Error('Passphrase is required to decrypt a BIP38 key');
+  const network = getCryptocurrency(data.symbol).NETWORKS.getNetwork(data.network);
+  const { wif } = await decryptBIP38(data.wif, data.passphrase, {
+    addressPrefix: network.PUBLIC_KEY_ADDRESS_PREFIX,
+    wifPrefix: network.WIF_PREFIX
+  });
+  // The BIP38 passphrase only unlocks the key; it is not a wallet passphrase
+  return { ...data, wif, passphrase: '' };
+}
 
 export function createHDWallet(data: DumpsInterface): HDWallet {
   // Only Shelley addresses take an address type and staking key; Byron rejects them
@@ -148,10 +165,20 @@ function derivationAt(data: DumpsInterface, levels: Array<[number, boolean]>): D
   }
 }
 
+/** The library dumps non-bounceable TON addresses (UQ...); swap in the bounceable form (EQ...) when asked. */
+function withTONAddresses(hdwallet: HDWallet, dump: DictionaryInterface, data: DumpsInterface): DictionaryInterface {
+  if (data.symbol !== 'TON' || !data.bounceable || !dump['addresses']) return dump;
+  const addresses: DictionaryInterface = {};
+  for (const walletVersion of Object.keys(dump['addresses'])) {
+    addresses[walletVersion] = hdwallet.getAddress({ walletVersion, bounceable: true });
+  }
+  return { ...dump, addresses };
+}
+
 /** Picks the requested columns (CSV) or drops the excluded keys (JSON) from a dump. */
 function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterface {
   if (data.format === 'csv') {
-    const dump = hdwallet.getDump(['root']);
+    const dump = withTONAddresses(hdwallet, hdwallet.getDump(['root']), data);
     const row: DictionaryInterface = {};
     for (const column of data.include.split(',')) {
       const [group, key] = column.split(':');
@@ -159,7 +186,7 @@ function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterfac
     }
     return row;
   }
-  return hdwallet.getDump(['root', ...(data.exclude ?? '').split(',')]);
+  return withTONAddresses(hdwallet, hdwallet.getDump(['root', ...(data.exclude ?? '').split(',')]), data);
 }
 
 /** How many dumps streamDumps() will emit: the root dump (JSON, unless excluded) plus one per path. */
@@ -189,7 +216,7 @@ export async function streamDumps(hdwallet: HDWallet, data: DumpsInterface, opti
   };
 
   if (!hdwallet.derivation) {
-    emit(hdwallet.getDump((data.exclude ?? '').split(',')));
+    emit(withTONAddresses(hdwallet, hdwallet.getDump((data.exclude ?? '').split(',')), data));
     return dumps;
   }
 

@@ -1,50 +1,34 @@
-<fieldset class="custom-groupbox" style="margin-top: 0;" [ngStyle]="{ 'border-color': groupBoxService.box.name === 'seed' ? groupBoxService.box.flag : groupBoxService.box.color }">
-  <legend class="uppercase">Seed</legend>
-  <div class="description-font mb-2">
-    A cryptographic key derived from a mnemonic phrase, used as the root input for HD wallets. Ensures consistent and secure generation of cryptocurrency keys.
-  </div>
-  <form class="grid grid-cols-9 max-xl:grid-cols-6 gap-2.5"
+<app-step-card [step]="3" title="Seed" subtitle="The root bytes an HD wallet is derived from" [status]="groupBoxService.statusOf('seed')">
+  <form class="grid grid-cols-2 items-end gap-2.5"
         [formGroup]="seedFormGroup" (ngSubmit)="generateSeed(seedFormGroup.value)">
-    <!-- Seed - Client -->
-    <fieldset class="col-span-3">
+    <fieldset class="field">
       <label class="uppercase">Client</label>
-      <div class="mt-2">
-        <custom-combobox [customOptions]="clients" formControlName="client"></custom-combobox>
-      </div>
+      <custom-combobox [customOptions]="clients" formControlName="client"></custom-combobox>
     </fieldset>
-    <!-- Seed - Mnemonic Type -->
-    <fieldset class="col-span-3" [disabled]="seedFormGroup.get('client')?.value !== 'Electrum-V2'">
-      <label class="uppercase">Mnemonic Type</label>
-      <div class="mt-2">
+    @if (seedFormGroup.get('client')?.value === 'Electrum-V2') {
+      <fieldset class="field">
+        <label class="uppercase">Mnemonic Type</label>
         <custom-combobox [customOptions]="mnemonicTypes" formControlName="mnemonicType"></custom-combobox>
-      </div>
-    </fieldset>
-    <!-- Seed - Cardano Type -->
-    <fieldset class="col-span-3" [disabled]="seedFormGroup.get('client')?.value !== 'Cardano'">
-      <label class="uppercase">Cardano Type</label>
-      <div class="mt-2">
+      </fieldset>
+    }
+    @if (seedFormGroup.get('client')?.value === 'Cardano') {
+      <fieldset class="field">
+        <label class="uppercase">Cardano Type</label>
         <custom-combobox [customOptions]="cardanoTypes" formControlName="cardanoType"></custom-combobox>
-      </div>
-    </fieldset>
-    <!-- Seed - Mnemonic -->
-    <fieldset class="col-span-5 max-xl:row-start-2 max-xl:col-span-full">
+      </fieldset>
+    }
+    <fieldset class="field col-span-full">
       <label class="uppercase">Mnemonic</label>
-      <input type="text" class="custom-input" formControlName="mnemonic">
+      <input type="text" class="custom-input mono" formControlName="mnemonic" autocomplete="off" spellcheck="false">
     </fieldset>
-    <div class="grid grid-cols-[1fr,auto] max-xl:grid-cols-[1fr] col-span-4 max-xl:col-span-3 gap-2.5">
-      <!-- Seed - Passphrase -->
-      <fieldset [disabled]="
-      (!['BIP39', 'Electrum-V2'].includes(seedFormGroup.get('client')?.value)) &&
-      (!['byron-ledger', 'shelley-ledger'].includes(seedFormGroup.get('cardanoType')?.value))">
+    @if (hasPassphrase()) {
+      <fieldset class="field col-span-full">
         <label class="uppercase">Passphrase</label>
-        <input type="text" class="custom-input" placeholder="(Optional)" formControlName="passphrase">
+        <input type="text" class="custom-input mono" placeholder="Optional" formControlName="passphrase" autocomplete="off" spellcheck="false">
       </fieldset>
-      <!-- Seed - Generate -->
-      <fieldset [disabled]="isLoading">
-        <div class="flex items-end justify-end">
-          <button type="submit" class="custom-button-success uppercase">Generate</button>
-        </div>
-      </fieldset>
-    </div>
+    }
+    <fieldset class="flex justify-end col-span-full" [disabled]="isLoading">
+      <button type="submit" class="custom-button-success">Generate</button>
+    </fieldset>
   </form>
-</fieldset>
+</app-step-card>

@@ -100,6 +100,7 @@ export interface DumpsInterface {
   cardanoType: string;
   addressType: string;
   stakingPublicKey: string;
+  bounceable: boolean;
   mode: string;
   exclude: string;
   include: string;

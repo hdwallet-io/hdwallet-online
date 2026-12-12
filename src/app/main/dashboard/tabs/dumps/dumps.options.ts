@@ -185,7 +185,9 @@ export function defaultDerivation(symbol: string, allowed: string[]): string {
 /** Default CSV columns: the useful address, key and path for each standard. */
 export function defaultInclude(hd: string, symbol: string): string {
   if (EVM_SYMBOLS.includes(symbol)) return 'at:path,address,public-key,private-key';
-  if (['BCH', 'SLP', 'XEC'].includes(symbol)) return 'at:path,addresses:legacy-p2pkh,public-key,wif';
+  if (symbol === 'BCH') return 'at:path,addresses:std-bitcoincash,addresses:token-bitcoincash,public-key,wif';
+  if (['SLP', 'XEC'].includes(symbol)) return 'at:path,addresses:std-bitcoincash,public-key,wif';
+  if (symbol === 'TON') return 'at:path,addresses:v4r2,addresses:v5r1,public-key,private-key';
   if (symbol === 'AVAX') return 'at:path,addresses:p-chain,public-key,wif';
   if (symbol === 'BNB') return 'at:path,addresses:chain,public-key,private-key';
   switch (hd) {

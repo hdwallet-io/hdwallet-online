@@ -1,18 +1,3 @@
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.field input {
-  margin-top: 0;
-}
-
-.field input[type="checkbox"] {
-  margin: 0;
-}
-
 /* Derivation tabs */
 
 .tab-item {

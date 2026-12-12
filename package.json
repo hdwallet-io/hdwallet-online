@@ -19,6 +19,7 @@
     "@fontsource-variable/inter": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@hdwallet/core": "1.0.0-beta.13",
+    "@noble/ciphers": "1.3.0",
     "@tailwindcss/postcss": "^4.1.10",
     "angularx-qrcode": "^20.0.0",
     "bip38": "^3.1.1",

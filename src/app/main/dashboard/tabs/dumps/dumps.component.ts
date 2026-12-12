@@ -22,7 +22,7 @@ import {
   DERIVATIONS, derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
 } from './dumps.options';
 import { DERIVATION_FIELDS, DerivationField, pathDiagram, PathSegment } from './dumps.derivation';
-import { applyDerivation, createHDWallet, expectedDumps, streamDumps } from './dumps.generator';
+import { applyDerivation, createHDWallet, decryptWIF, expectedDumps, streamDumps } from './dumps.generator';
 
 /** The four cards of the form. Errors and warnings are pinned to one of them. */
 export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
@@ -212,7 +212,9 @@ export class DumpsComponent implements OnInit {
   }
 
   labelOf(key: FieldKey): string {
-    return key === 'wif' && this.state().bip38 ? 'Encrypted WIF (BIP38 decryption coming soon)' : FIELDS[key].label;
+    if (key === 'wif' && this.state().bip38) return 'Encrypted WIF (BIP38)';
+    if (key === 'passphrase' && this.state().from === 'wif') return 'BIP38 Passphrase';
+    return FIELDS[key].label;
   }
 
   /** The field being edited, so the path diagram can highlight its level. */
@@ -248,9 +250,7 @@ export class DumpsComponent implements OnInit {
   }
 
   cardStatus(card: DumpsCard): 'warning' | 'error' | null {
-    const box = this.groupBoxService.box;
-    if (box.name !== card || !box.flag) return null;
-    return box.flag === box.flags.error ? 'error' : box.flag === box.flags.warning ? 'warning' : null;
+    return this.groupBoxService.statusOf(card);
   }
 
   // URL: /dumps/:ecc/:symbol?hd=BIP44&from=mnemonic&...
@@ -383,21 +383,25 @@ export class DumpsComponent implements OnInit {
     if (!this.isCardValid('source', keys.source) || !this.isCardValid('derivation', keys.derivation) || !this.isCardValid('output', keys.output)) {
       return;
     }
-    const data: DumpsInterface = this.form.getRawValue();
+    let data: DumpsInterface = this.form.getRawValue();
 
     let hdwallet;
+    this.isLoading.set(true);
     try {
+      // BIP38 decryption takes a moment, so the buttons are disabled from here
+      data = await decryptWIF(data);
       hdwallet = createHDWallet(data);
     } catch (error) {
+      this.isLoading.set(false);
       return this.fail('source', error);
     }
     try {
       applyDerivation(hdwallet, data);
     } catch (error) {
+      this.isLoading.set(false);
       return this.fail('derivation', error);
     }
 
-    this.isLoading.set(true);
     this.terminalService.startRun(`${data.hd} · ${getCryptocurrency(data.symbol).NAME}`, expectedDumps(hdwallet, data));
     try {
       const dumps = await streamDumps(hdwallet, data, {

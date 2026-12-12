@@ -185,6 +185,22 @@
 
   /* Form controls */
 
+  /* A labelled input: label on top, control below */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .field input {
+    margin-top: 0;
+  }
+
+  .field input[type="checkbox"] {
+    margin: 0;
+  }
+
   .form-element {
     margin-bottom: 15px;
     margin-top: 8px;

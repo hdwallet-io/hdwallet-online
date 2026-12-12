@@ -1,29 +1,16 @@
-<fieldset class="custom-groupbox" [ngStyle]="{ 'border-color': groupBoxService.box.name === 'entropy' ? groupBoxService.box.flag : groupBoxService.box.color }">
-  <legend class="uppercase">Entropy</legend>
-  <div class="description-font mb-2">
-    The raw source of randomness used to securely generate cryptographic keys or mnemonic phrases.
-  </div>
-  <form class="grid grid-cols-[1fr_1fr_auto] max-xl:grid-cols-[1fr_1fr] gap-2.5"
+<app-step-card [step]="1" title="Entropy" subtitle="Random bits that everything else is built from" [status]="groupBoxService.statusOf('entropy')">
+  <form class="grid grid-cols-[1fr_1fr_auto] max-xl:grid-cols-2 items-end gap-2.5"
         [formGroup]="entropyFormGroup" (ngSubmit)="generateEntropy(entropyFormGroup.value)">
-    <!-- Entropy - Client -->
-    <fieldset>
+    <fieldset class="field">
       <label class="uppercase">Client</label>
-      <div class="mt-2">
-        <custom-combobox [customOptions]="clients" formControlName="client"></custom-combobox>
-      </div>
+      <custom-combobox [customOptions]="clients" formControlName="client"></custom-combobox>
     </fieldset>
-    <!-- Entropy - Strength -->
-    <fieldset>
+    <fieldset class="field">
       <label class="uppercase">Strength</label>
-      <div class="mt-2">
-        <custom-combobox [customOptions]="strengths" formControlName="strength"></custom-combobox>
-      </div>
+      <custom-combobox [customOptions]="strengths" formControlName="strength"></custom-combobox>
     </fieldset>
-    <!-- Entropy - Generate -->
-    <fieldset class="max-xl:col-span-full" [disabled]="isLoading">
-      <div class="flex items-end justify-end h-full">
-        <button type="submit" class="custom-button-success">Generate</button>
-      </div>
+    <fieldset class="flex justify-end max-xl:col-span-full" [disabled]="isLoading">
+      <button type="submit" class="custom-button-success">Generate</button>
     </fieldset>
   </form>
-</fieldset>
+</app-step-card>
