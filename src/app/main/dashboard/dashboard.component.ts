@@ -74,7 +74,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   iUnderstand(): void {
     this.storageService.setStorage('disclaimer', true);
-    const action: string = this.storageService.getStorage('action');
+    const action: string | null = this.storageService.getPendingAction();
     if (action === 'entropy') {
       this.toolsComponent.entropyComponent.initFromURL(action);
     } else if (action === 'mnemonic') {
@@ -87,7 +87,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       const actions: string[] = action.split('?')[0].split('/');
       this.dumpsComponent.initFromURL(actions[1], actions[2]);
     }
-    this.storageService.clearStorage('action');
+    this.storageService.clearPendingAction();
     this.terminalService.update('clear', null, false);
     this.disabledStateService.setDisabledState(false);
     setTimeout(() => { this.updateModalHeights() }, 10);

@@ -145,11 +145,20 @@ export function generatePassphrase(
   if (numbers) charset += '0123456789';
   if (characters) charset += '!@#$%^&*()_+[]{}|`~;:,.<>?-=<>"';
 
-  return !charset ? ' '.repeat(length) : Array.from(
-    { length }, () => charset[Math.floor(
-      Math.random() * charset.length
-    )]
-  ).join('');
+  return !charset ? ' '.repeat(length) : Array.from({ length }, () => charset[randomIndex(charset.length)]).join('');
+}
+
+/**
+ * A uniformly random index below `size` from the browser's cryptographic generator.
+ * Values from the uneven tail of the 32-bit range are redrawn so no character is favored.
+ */
+export function randomIndex(size: number): number {
+  const limit = Math.floor(0x100000000 / size) * size;
+  const buffer = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+  return buffer[0] % size;
 }
 
 export function getDateTimeStamp(): string {

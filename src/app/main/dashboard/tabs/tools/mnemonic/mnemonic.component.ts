@@ -97,7 +97,7 @@ export class MnemonicComponent implements OnInit {
     if (this.storageService.getStorage('disclaimer') !== 'true') {
       this.activatedRoute.paramMap.pipe(take(1)).subscribe((params: ParamMap) => {
         if (params.get('tools')?.toString().toLowerCase() === 'mnemonic') {
-          this.storageService.setStorage('action', 'mnemonic');
+          this.storageService.setPendingAction('mnemonic');
           this.router.navigateByUrl(this.router.url);
         }
       });

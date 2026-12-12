@@ -13,7 +13,9 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-1DXD5QC3G4');
+    // Shared links can carry mnemonics and keys in the query string, so only the path is ever reported
+    gtag('set', { page_location: location.origin + location.pathname });
+    gtag('config', 'G-1DXD5QC3G4', { page_location: location.origin + location.pathname });
   </script>
 </head>
 <style>

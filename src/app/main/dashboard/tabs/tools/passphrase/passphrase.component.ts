@@ -62,7 +62,7 @@ export class PassphraseComponent implements OnInit {
     if (this.storageService.getStorage('disclaimer') !== 'true') {
       this.activatedRoute.paramMap.pipe(take(1)).subscribe((params: ParamMap) => {
         if (params.get('tools')?.toString().toLowerCase() === 'passphrase') {
-          this.storageService.setStorage('action', 'passphrase');
+          this.storageService.setPendingAction('passphrase');
           this.router.navigateByUrl(this.router.url);
         }
       });

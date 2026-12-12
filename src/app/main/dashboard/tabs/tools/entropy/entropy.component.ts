@@ -78,7 +78,7 @@ export class EntropyComponent implements OnInit {
     if (this.storageService.getStorage('disclaimer') !== 'true') {
       this.activatedRoute.paramMap.pipe(take(1)).subscribe((params: ParamMap) => {
         if (params.get('tools')?.toString().toLowerCase() === 'entropy') {
-          this.storageService.setStorage('action', 'entropy');
+          this.storageService.setPendingAction('entropy');
           this.router.navigateByUrl(this.router.url);
         }
       });

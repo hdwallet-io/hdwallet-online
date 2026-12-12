@@ -1,99 +1,84 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgIf } from '@angular/common';
+import { Component, computed, signal } from '@angular/core';
 
 import { DictionaryInterface } from '../../../../interfaces';
-import { copyToClipboard, toLowerCase, toTitleCase, toUpperCase } from '../../../../utils';
+import { copyToClipboard } from '../../../../utils';
 import { FieldKey, FIELDS } from '../tabs/dumps/dumps.fields';
 
 const endpoint: string = 'https://hdwallet.online/dumps';
 
+/** Parts of the link that are always there: without them the link would not open the same form. */
+const REQUIRED: string[] = ['ecc', 'symbol', 'network', 'hd', 'from', 'format'];
+/** Actions run when the link is opened; off unless the user ticks them. */
+const ACTIONS: string[] = ['generate', 'save', 'clear'];
+
+interface ShareItem {
+  key: string;
+  label: string;
+  value: any;
+  required: boolean;
+  /** Controls funds if leaked; left out unless the user ticks it. */
+  sensitive: boolean;
+}
+
+/**
+ * Share dialog: builds a hdwallet.online link that reopens the Dumps form as it is now.
+ * Every value can be left out; secrets are left out by default and trigger a warning when included.
+ */
 @Component({
   selector: 'app-share',
-  standalone: true,
-  imports: [
-    NgIf,
-    ReactiveFormsModule
-  ],
   templateUrl: './share.html',
   styleUrl: './share.css'
 })
 export class ShareComponent {
 
-  copyDisable: boolean = false;
-  copyMessage: 'Copy' | 'Copied' | 'Failed' = 'Copy';
-  url: string = endpoint;
-  shareFormGroup?: FormGroup;
-  shareData: any;
+  readonly items = signal<ShareItem[]>([]);
+  readonly included = signal<Set<string>>(new Set());
+  readonly copyMessage = signal<'Copy' | 'Copied' | 'Failed'>('Copy');
 
-  constructor(
-    public formBuilder: FormBuilder,
-    private changeDetectorRef: ChangeDetectorRef,
-  ) { }
+  /** Secrets the link currently carries, named for the warning. */
+  readonly includedSecrets = computed<string[]>(() =>
+    this.items().filter((item: ShareItem) => item.sensitive && this.included().has(item.key)).map((item: ShareItem) => item.label)
+  );
 
-  createGroupControls(controls: DictionaryInterface): DictionaryInterface {
-    const groupControls: DictionaryInterface = { };
-    for (const control in controls) {
-      if (controls.hasOwnProperty(control)) {
-        if (['generate', 'save', 'clear'].includes(control)) {
-          groupControls[control] = [false, Validators.required];
-        } else {
-          groupControls[control] = [controls[control], Validators.required];
-        }
-      }
+  readonly url = computed<string>(() => {
+    const values = Object.fromEntries(this.items().map((item: ShareItem) => [item.key, item.value]));
+    const url = new URL(`${endpoint}/${String(values['ecc']).toLowerCase()}/${String(values['symbol']).toUpperCase()}`);
+    for (const item of this.items()) {
+      if (['ecc', 'symbol'].includes(item.key) || !this.included().has(item.key)) continue;
+      const value = item.key === 'format' ? String(item.value).toUpperCase() : String(item.value);
+      url.searchParams.set(FIELDS[item.key as FieldKey]?.param ?? item.key, value);
     }
-    return groupControls;
-  }
+    return url.toString();
+  });
 
+  /** Called by the dashboard with the fields that matter for the current form. */
   updateShareData(data: DictionaryInterface): void {
-    this.shareData = data;
-    this.shareFormGroup = this.formBuilder.group(
-      this.createGroupControls(this.shareData)
-    );
-    this.makeURL();
+    const items: ShareItem[] = Object.entries(data)
+      .filter(([key, value]) => ACTIONS.includes(key) || (value !== null && value !== undefined && value !== ''))
+      .map(([key, value]) => ({
+        key,
+        value,
+        label: FIELDS[key as FieldKey]?.label ?? key.charAt(0).toUpperCase() + key.slice(1),
+        required: REQUIRED.includes(key),
+        sensitive: !!FIELDS[key as FieldKey]?.sensitive
+      }));
+    this.items.set(items);
+    this.included.set(new Set(
+      items.filter((item: ShareItem) => !item.sensitive && !ACTIONS.includes(item.key)).map((item: ShareItem) => item.key)
+    ));
+    this.copyMessage.set('Copy');
   }
 
-  makeURL(): void {
-    const controls = this.shareFormGroup?.value;
-    this.changeDetectorRef.detectChanges();
-    const ecc: string = toLowerCase(this.shareData['ecc']);
-    const symbol: string = toUpperCase(this.shareData['symbol']);
-    let url: URL = new URL(`${endpoint}/${ecc}/${symbol}`);
-    for (let control in controls) {
-      if (controls[control] && !['ecc', 'symbol'].includes(control)) {
-        if (['hd', 'client', 'derivation'].includes(control)) {
-          url.searchParams.set(toLowerCase(control), toTitleCase(this.shareData[control]));
-        } else if (['format'].includes(control)) {
-          url.searchParams.set(toLowerCase(control), toUpperCase(this.shareData[control]));
-        } else {
-          url.searchParams.set(toLowerCase(this.normalizeKey(control)), this.shareData[control]);
-        }
-      }
-    }
-    this.url = url.toString();
+  toggle(key: string): void {
+    this.included.update((included: Set<string>) => {
+      const next = new Set(included);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
   }
 
-  async copyURL(url: string): Promise<void> {
-    this.copyDisable = true;
-
-    try {
-      const isCopied = await copyToClipboard(url);
-      this.copyMessage = isCopied ? 'Copied' : 'Failed';
-    } catch {
-      this.copyMessage = 'Failed';
-    }
-    this.changeDetectorRef.detectChanges();
-
-    setTimeout(() => {
-      this.copyDisable = false;
-      this.copyMessage = 'Copy';
-      this.changeDetectorRef.detectChanges();
-    }, 1000);
+  async copyURL(): Promise<void> {
+    this.copyMessage.set(await copyToClipboard(this.url()) ? 'Copied' : 'Failed');
+    setTimeout(() => this.copyMessage.set('Copy'), 1200);
   }
-
-  /** URL name of a form field, e.g. `xprivateKey` → `xprivate-key`. */
-  normalizeKey(key: string): string {
-    return FIELDS[key as FieldKey]?.param ?? key.toLowerCase();
-  }
-
 }

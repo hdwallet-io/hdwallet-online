@@ -85,7 +85,7 @@ export class SeedComponent implements OnInit {
     if (this.storageService.getStorage('disclaimer') !== 'true') {
       this.activatedRoute.paramMap.pipe(take(1)).subscribe((params: ParamMap) => {
         if (params.get('tools')?.toString().toLowerCase() === 'seed') {
-          this.storageService.setStorage('action', 'seed');
+          this.storageService.setPendingAction('seed');
           this.router.navigateByUrl(this.router.url);
         }
       });

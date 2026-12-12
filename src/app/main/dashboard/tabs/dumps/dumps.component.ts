@@ -104,7 +104,7 @@ export class DumpsComponent implements OnInit {
       this.initFromURL();
     } else if (this.router.url.startsWith('/dumps')) {
       // Remember the link so it can be applied once the disclaimer is accepted
-      this.storageService.setStorage('action', this.router.url.slice(1));
+      this.storageService.setPendingAction(this.router.url.slice(1));
     }
   }
 
