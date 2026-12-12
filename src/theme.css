@@ -1,0 +1,95 @@
+/*
+ * HDWallet Online design tokens.
+ *
+ * Every color, font and radius used by the app lives here as a CSS custom
+ * property. Components reference the tokens (directly or through the Tailwind
+ * utilities generated below), never raw values, so another theme only has to
+ * redefine this block under its own [data-theme] selector.
+ */
+
+:root,
+[data-theme="obsidian"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --hd-bg: #0B0F14;
+  --hd-surface: #11171F;
+  --hd-field: #18202A;
+  --hd-field-hover: #1E2834;
+  --hd-pane: #06080B;
+  --hd-overlay: rgba(3, 5, 8, 0.72);
+
+  /* Borders */
+  --hd-border: rgba(131, 185, 255, 0.14);
+  --hd-border-subtle: rgba(131, 185, 255, 0.10);
+  --hd-border-strong: rgba(131, 185, 255, 0.40);
+
+  /* Text */
+  --hd-text: #E6EDF5;
+  --hd-muted: #8A97A8;
+  --hd-faint: #5D6878;
+  --hd-disabled: #3E4855;
+
+  /* Accent */
+  --hd-accent: #83B9FF;
+  --hd-accent-hover: #B5D4FF;
+  --hd-accent-soft: rgba(131, 185, 255, 0.15);
+  --hd-on-accent: #0B0F14;
+  --hd-brand: #0C7B93;
+
+  /* Status */
+  --hd-success: #2FA36B;
+  --hd-warning: #F5B451;
+  --hd-warning-soft: rgba(245, 180, 81, 0.12);
+  --hd-warning-border: rgba(245, 180, 81, 0.45);
+  --hd-danger: #FF6B6B;
+  --hd-danger-soft: rgba(255, 107, 107, 0.15);
+  --hd-danger-border: rgba(255, 107, 107, 0.50);
+
+  /* Output syntax */
+  --hd-code-key: #83B9FF;
+  --hd-code-value: #E6EDF5;
+  --hd-code-literal: #F5B451;
+  --hd-code-punctuation: #8A97A8;
+  --hd-code-placeholder: #5D6878;
+
+  /* Shape and type */
+  --hd-radius-card: 12px;
+  --hd-radius-field: 8px;
+  --hd-radius-chip: 6px;
+  --hd-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+}
+
+/* Tailwind utilities (bg-surface, text-muted, border-subtle, rounded-card, font-mono, ...) */
+@theme inline {
+  --color-bg: var(--hd-bg);
+  --color-surface: var(--hd-surface);
+  --color-field: var(--hd-field);
+  --color-field-hover: var(--hd-field-hover);
+  --color-pane: var(--hd-pane);
+  --color-overlay: var(--hd-overlay);
+  --color-line: var(--hd-border);
+  --color-line-subtle: var(--hd-border-subtle);
+  --color-line-strong: var(--hd-border-strong);
+  --color-text: var(--hd-text);
+  --color-muted: var(--hd-muted);
+  --color-faint: var(--hd-faint);
+  --color-disabled: var(--hd-disabled);
+  --color-accent: var(--hd-accent);
+  --color-accent-hover: var(--hd-accent-hover);
+  --color-accent-soft: var(--hd-accent-soft);
+  --color-on-accent: var(--hd-on-accent);
+  --color-brand: var(--hd-brand);
+  --color-success: var(--hd-success);
+  --color-warning: var(--hd-warning);
+  --color-warning-soft: var(--hd-warning-soft);
+  --color-warning-line: var(--hd-warning-border);
+  --color-danger: var(--hd-danger);
+  --color-danger-soft: var(--hd-danger-soft);
+  --radius-card: var(--hd-radius-card);
+  --radius-field: var(--hd-radius-field);
+  --radius-chip: var(--hd-radius-chip);
+  --font-sans: var(--hd-font-sans);
+  --font-mono: var(--hd-font-mono);
+}

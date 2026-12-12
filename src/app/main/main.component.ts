@@ -48,13 +48,11 @@ export class MainComponent implements OnInit {
 
   updateGridCols(screenWidth: number): void {
     if (screenWidth >= 1921) {
-      this.gridCols = 'grid-cols-[30vw_1fr]';
-    } else if (1920 >= screenWidth) {
-      if (1024 >= screenWidth) {
-        this.gridCols = 'grid-cols-[1fr_1fr]';
-      } else {
-        this.gridCols = 'grid-cols-[40vw_1fr]';
-      }
+      this.gridCols = 'grid-cols-[minmax(600px,32vw)_1fr]';
+    } else if (screenWidth > 1024) {
+      this.gridCols = 'grid-cols-[minmax(560px,40vw)_1fr]';
+    } else {
+      this.gridCols = 'grid-cols-[1fr_1fr]';
     }
   }
 

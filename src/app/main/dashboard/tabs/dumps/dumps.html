@@ -1,4 +1,4 @@
-<form class="flex flex-col gap-2.5 px-3 pt-1 pb-3"
+<form class="flex flex-col gap-3 px-4 pt-1 pb-4"
       [formGroup]="dumpsFormGroup" (ngSubmit)="getDumps(dumpsFormGroup.value, 'generate')">
   <!-- Start - Dumps -->
   <fieldset class="custom-groupbox" [ngStyle]="{ 'border-color': groupBoxService.box.name === 'cryptocurrency' ? groupBoxService.box.flag : groupBoxService.box.color }">
@@ -1205,10 +1205,10 @@
   <!-- Start Derivation -->
   <fieldset class="custom-groupbox" [disabled]="['bip-wif', 'bip-private-key', 'bip-public-key', 'cardano-private-key', 'cardano-public-key'].includes(dumpsFormGroup.get('from')?.value)"
             [ngStyle]="{ 'border-color': groupBoxService.box.name === 'derivation' ? groupBoxService.box.flag : groupBoxService.box.color }">
+    <legend class="uppercase">3rd - Step</legend>
     <div class="description-font mb-3">
       This section covers derivation — the process of generating a structured tree of cryptographic keys from a master key using standard or client-specific paths.
     </div>
-    <legend class="uppercase">3rd - Step</legend>
 
     <!-- Derivation Tabs -->
     <div class="relative flex items-center mt-1.5 mb-2.5" [ngStyle]="{ 'padding': isOverflowed ? '0 28px' : '0 0' }">
@@ -1218,7 +1218,7 @@
             <defs>
               <style>.cls-11 {
                 fill: none;
-                stroke: #fff;
+                stroke: currentColor;
                 stroke-linecap: round;
                 stroke-miterlimit: 10;
                 stroke-width: 10px;
@@ -1242,10 +1242,10 @@
       <button type="button" class="arrow-button arrow-button-right" (click)="scrollRight()" *ngIf="isOverflowed">
         <div style="width: 16px; height: auto">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
-            <defs>+=-
+            <defs>
               <style>.cls-12 {
                 fill: none;
-                stroke: #fff;
+                stroke: currentColor;
                 stroke-linecap: round;
                 stroke-miterlimit: 10;
                 stroke-width: 10px;

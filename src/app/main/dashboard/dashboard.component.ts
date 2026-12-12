@@ -9,7 +9,6 @@ import { TerminalComponent } from '../terminal/terminal.component';
 import { CustomModalComponent } from '../../common/custom-modal/custom-modal.component';
 import { DonationComponent } from './donation/donation.component';
 import { TerminalService } from '../../services/terminal/terminal.service';
-import { CustomComboboxComponent } from '../../common/custom-combobox/custom-combobox.component';
 import { ShareComponent } from './share/share.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { StorageService } from '../../services/storage/storage.service';
@@ -29,7 +28,6 @@ import { toBoolean } from '../../../utils';
     ShareComponent,
     NgIf,
     NgClass,
-    CustomComboboxComponent,
     ReactiveFormsModule
   ],
   templateUrl: './dashboard.html',

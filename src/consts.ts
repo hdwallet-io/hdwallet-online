@@ -96,10 +96,10 @@ export function getAllowedDerivations(hd: string, from: string): string[] {
 
 export const groupBox: GroupBoxInterface = {
   name: null,
-  color: 'rgba(128, 128, 128, 0.25)',
+  color: 'var(--hd-border)',
   flag: null,
   flags: {
-    warning: 'rgba(221, 125, 10, 0.50)',
-    error: 'rgba(255, 0, 0, 0.50)'
+    warning: 'var(--hd-warning-border)',
+    error: 'var(--hd-danger-border)'
   }
 }

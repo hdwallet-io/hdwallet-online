@@ -3,10 +3,12 @@
   word-break: break-all;
   white-space: normal;
   padding: 10px;
-  background-color: rgb(25, 30, 36);
-  border-radius: 5px;
-  color: #ffffff;
-  font-size: 14px;
+  background-color: var(--hd-field);
+  border: 1px solid var(--hd-border-subtle);
+  border-radius: var(--hd-radius-field);
+  color: var(--hd-text);
+  font-family: var(--hd-font-mono);
+  font-size: 12.5px;
   line-height: 1.4;
   max-height: 200px;
   overflow-y: auto;

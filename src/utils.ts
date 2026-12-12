@@ -53,7 +53,7 @@ export function replaceHyphen2Underscore(dictionary: DictionaryInterface): Dicti
 }
 
 export function syntaxJSONHighlight(
-  data: any, key: string = '#83b9ff', valueFirst: string = '#ffffff', valueSecond: string = '#FFA500'
+  data: any, key: string = 'var(--hd-code-key)', valueFirst: string = 'var(--hd-code-value)', valueSecond: string = 'var(--hd-code-literal)'
 ): string {
   if (typeof data !== 'string') {
     data = JSON.stringify(data, undefined, 2);
@@ -89,16 +89,16 @@ export function syntaxCSVHighlight(data: any): string {
   function applyStyle(value: any): string {
     if (typeof value === 'string') {
       if (pathRegex.test(value)) {
-        return `<code style="color: #83b9ff; letter-spacing: 0">${value}</code>`;
+        return `<code style="color: var(--hd-code-key); letter-spacing: 0">${value}</code>`;
       } else {
-        return `<code style="color: #ffffff;">${value}</code>`;
+        return `<code style="color: var(--hd-code-value);">${value}</code>`;
       }
     } else if (typeof value === 'number') {
-      return `<code style="color: #FFA500;">${value}</code>`;
+      return `<code style="color: var(--hd-code-literal);">${value}</code>`;
     } else if (typeof value === 'boolean') {
-      return `<code style="color: #FFA500;">${value}</code>`;
+      return `<code style="color: var(--hd-code-literal);">${value}</code>`;
     } else if (value === null || value === 'null') {
-      return `<code style="color: #FFA500;">null</code>`;
+      return `<code style="color: var(--hd-code-literal);">null</code>`;
     } else if (Array.isArray(value) || typeof value === 'object') {
       return `<span>${syntaxJSONHighlight(value).replace(/\s+/g, ' ')}</span>`;
     } else {

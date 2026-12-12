@@ -1,6 +1,6 @@
 .qrcode-container {
   display: inline-block;
-  border-radius: 5px;
+  border-radius: var(--hd-radius-field);
   overflow: hidden;
   width: 200px;
   height: 200px;
@@ -9,6 +9,6 @@
 p {
   text-wrap: wrap;
   margin: 0 16px;
-  color: #dddddd;
+  color: var(--hd-muted);
   font-size: 14px;
 }

@@ -2,6 +2,7 @@ import {
   AfterViewInit, Component, computed, ElementRef, Renderer2, Signal
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { NgClass } from '@angular/common';
 
 import {
   syntaxJSONHighlight, syntaxCSVHighlight, replaceHyphen2Underscore, toLowerCase, toBoolean
@@ -13,6 +14,7 @@ import { DictionaryInterface } from '../../../interfaces';
 
 @Component({
   selector: 'app-terminal',
+  imports: [NgClass],
   templateUrl: './terminal.html',
   styleUrl: './terminal.css'
 })
@@ -47,7 +49,7 @@ export class TerminalComponent implements AfterViewInit {
     const info: any = this.storageService.getJSONStorage('info');
     if (info) {
       const placeholder: string = syntaxJSONHighlight(
-        info, 'rgba(225, 225, 225, 0.5)', 'rgba(225, 225, 225, 0.5)', 'rgba(225, 225, 225, 0.5)'
+        info, 'var(--hd-code-placeholder)', 'var(--hd-code-placeholder)', 'var(--hd-code-placeholder)'
       );
       data = data ? data : `<code style="user-select: none;">\n${placeholder}</code>`;
       this.renderer2.setProperty(
@@ -68,9 +70,9 @@ export class TerminalComponent implements AfterViewInit {
       } else if (data.csv) {
         updatedData = `${currentData}\n${syntaxCSVHighlight(data.csv)}`;
       } else if (data.warning) {
-        updatedData = `${currentData}\n<code style="color: rgb(221, 125, 10)">WARNING<code style="color: #FFFFFF">: ${data.warning}</code></code>`;
+        updatedData = `${currentData}\n<code style="color: var(--hd-warning)">WARNING<code style="color: var(--hd-code-value)">: ${data.warning}</code></code>`;
       } else if (data.error) {
-        updatedData = `${currentData}\n<code style="color: rgb(255, 96, 96)">ERROR<code style="color: #FFFFFF">: ${data.error}</code></code>`;
+        updatedData = `${currentData}\n<code style="color: var(--hd-danger)">ERROR<code style="color: var(--hd-code-value)">: ${data.error}</code></code>`;
       }
       this.storageService.setStorage('terminal', this.limitLines(updatedData));
     }
