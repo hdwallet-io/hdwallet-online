@@ -26,7 +26,7 @@ On phones the output pane is hidden behind the `>_` button.
 
 ```
 src/
-├── theme.css                 colors, fonts and radii as CSS variables (one place for the whole theme)
+├── theme.css                 colors, fonts and radii as CSS variables, one block per theme
 ├── styles.css                global styles for inputs, buttons, cards… built on theme.css
 ├── consts.ts                 fixed option lists (changes, roles, semantics, …)
 ├── interfaces.ts             shared TypeScript types
@@ -39,11 +39,12 @@ src/
     │   ├── terminal          stream of messages for the output pane, and the current run's progress
     │   ├── group-box         which card shows a warning or error border
     │   ├── storage           localStorage and sessionStorage helpers
+    │   ├── settings          theme and Remember output, saved under `settings`
     │   └── disabled-state    locks the form until the disclaimer is accepted
     └── main/
         ├── main.component    two-column layout
         ├── terminal/         the output pane
-        └── dashboard/        header, disclaimer, footer, Share and Donation dialogs
+        └── dashboard/        header, disclaimer, footer, Settings, Share and Donation dialogs
             └── tabs/
                 ├── tools/    Entropy, Mnemonic, Seed, Passphrase generators
                 └── dumps/    the key derivation form (see below)
@@ -127,7 +128,8 @@ pane. `generate=true` or `save=true` runs it straight away.
 ## Keeping secrets safe
 
 - **Output pane:** results are rendered from escaped HTML through Angular's sanitizer, never written
-  as raw `innerHTML`, so nothing from a link can run as script.
+  as raw `innerHTML`, so nothing from a link can run as script. They are only saved to localStorage
+  when the user turns on **Remember output** in Settings.
 - **Share:** fields marked `sensitive` in `dumps.fields.ts` (mnemonic, seed, private keys, WIF,
   passphrase, ...) are left out of the link until the user ticks them, and a warning names them.
 - **Links opened before the disclaimer** are parked in sessionStorage, which the browser drops with
@@ -151,6 +153,10 @@ source's `fields` list in `dumps.sources.ts`. The card, validation, URL and Shar
 render the dropdown and to check values coming from a link.
 
 **Change colors or fonts.** Edit `src/theme.css`. Components only use the variables defined there.
+
+**Add a theme.** Add a `[data-theme="name"]` block to `src/theme.css` that redefines the tokens, import
+its fonts in `styles.css`, and list it in `THEMES` (`services/settings/settings.service.ts`). The saved
+theme is applied in `index.html` before the first paint, so the page never flashes another theme.
 
 ## Running it
 

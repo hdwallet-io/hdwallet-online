@@ -17,9 +17,12 @@ Try it live at https://hdwallet.online.
 
 **Tools** generates the building blocks on their own: entropy, mnemonics, seeds and random passphrases.
 
+**Settings** (the gear in the header) picks one of six themes (Obsidian, Paper Wallet, Vault, Mainnet, Blueprint, Aurora) or matches your system's light or dark mode.
+
 ## Privacy and security
 
 - Keys are generated in your browser. There is no back end.
+- Output is not saved unless you turn on **Remember output** in Settings, which keeps it in this browser's local storage. **Reset this device** in Settings removes everything the app stored.
 - **Share** leaves secrets (mnemonics, seeds, private keys, passphrases) out of the link unless you tick them, and warns you when a link contains them.
 - Analytics only ever sees the page path (e.g. `/dumps/slip10-secp256k1/BTC`), never the query string that a shared link may carry.
 

@@ -24,7 +24,9 @@ export function toTitleCase(data: string, searchValue?: RegExp, replaceValue?: s
   return searchValue && replaceValue ? titleCase.replace(searchValue, replaceValue) : titleCase;
 }
 
-export function toBoolean(value: string): boolean {
+/** Reads a stored flag; a missing value (e.g. right after Reset) counts as false. */
+export function toBoolean(value: string | null | undefined): boolean {
+  if (value === null || value === undefined) { return false; }
   if (['true', true, '1', 1].includes(value)) { return true; }
   else if (['false', false, '0', 0].includes(value)) { return false; }
   throw new Error('Invalid boolean data');

@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+/* Fonts of the other themes; a browser only downloads them when a theme uses them */
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/fira-code";
 @import "./theme.css";
 
 /* Global rules live in the components layer so Tailwind utilities on an element always win */
@@ -11,6 +21,14 @@
     color: var(--hd-text);
     font-family: var(--hd-font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* The theme's page background, with its grid or glows when it has them */
+  .page-bg {
+    background-color: var(--hd-bg);
+    background-image: var(--hd-bg-image);
+    background-size: var(--hd-bg-size);
+    background-attachment: local;
   }
 
   a {
@@ -306,10 +324,19 @@
   .custom-checkbox input[type="checkbox"]:checked {
     background-color: var(--hd-accent);
     border-color: var(--hd-accent);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230B0F14' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
-    background-size: 12px;
-    background-position: center;
-    background-repeat: no-repeat;
+  }
+
+  /* The tick is drawn in the theme's on-accent color */
+  .custom-checkbox input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 1.5px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--hd-on-accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
 
   .custom-radio[type="radio"]:disabled,

@@ -1,0 +1,81 @@
+<div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-1 pr-10">
+    <h3 class="text-base font-semibold">Settings</h3>
+    <p class="text-xs text-muted">Saved in this browser only.</p>
+  </div>
+
+  <!-- Appearance -->
+  <section class="section">
+    <h4 class="section-title">Theme</h4>
+    <div class="themes" role="radiogroup" aria-label="Theme">
+      <button type="button" role="radio" class="theme" [class.active]="settings.theme() === 'system'"
+              [attr.aria-checked]="settings.theme() === 'system'" (click)="selectTheme('system')">
+        <span class="swatch split">
+          <span style="background: #FAF8F3"></span><span style="background: #0B0F14"></span>
+        </span>
+        <span class="theme-text">
+          <span class="theme-name">Match system</span>
+          <span class="theme-description">Paper Wallet in light mode, Obsidian in dark mode</span>
+        </span>
+      </button>
+      @for (theme of themes; track theme.key) {
+        <button type="button" role="radio" class="theme" [class.active]="settings.theme() === theme.key"
+                [attr.aria-checked]="settings.theme() === theme.key" (click)="selectTheme(theme.key)">
+          <span class="swatch" [style.background]="theme.swatch[0]">
+            <span class="swatch-card" [style.background]="theme.swatch[1]"></span>
+            <span class="swatch-dot" [style.background]="theme.swatch[2]"></span>
+          </span>
+          <span class="theme-text">
+            <span class="theme-name">{{ theme.name }}</span>
+            <span class="theme-description">{{ theme.description }}</span>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Output -->
+  <section class="section">
+    <h4 class="section-title">Output</h4>
+    <div class="row">
+      <div class="flex flex-col gap-1 min-w-0">
+        <span class="text-sm font-medium">Remember output</span>
+        <span class="text-xs text-muted">
+          Keep generated results after a reload, in this browser's local storage.
+          Leave it off on shared computers: results can include mnemonics and private keys.
+        </span>
+      </div>
+      <button type="button" role="switch" class="switch" [class.on]="settings.rememberOutput()"
+              [attr.aria-checked]="settings.rememberOutput()" aria-label="Remember output" (click)="toggleRemember()">
+        <span class="switch-thumb"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Data -->
+  <section class="section">
+    <h4 class="section-title">Data on this device</h4>
+    <div class="row">
+      <div class="flex flex-col gap-1 min-w-0">
+        <span class="text-sm font-medium">Reset this device</span>
+        <span class="text-xs text-muted">Remove saved output, settings and the accepted disclaimer from this browser, then reload.</span>
+      </div>
+      <button type="button" class="custom-button reset" [class.confirm]="confirmReset()" (click)="reset()">
+        {{ confirmReset() ? 'Click again to reset' : 'Reset' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section">
+    <h4 class="section-title">About</h4>
+    <div class="about">
+      <span class="text-muted">Library</span>
+      <a target="_blank" rel="noopener" href="https://github.com/hdwallet-io/hdwallet.js">hdwallet.js {{ libraryVersion }}</a>
+      <span class="text-muted">Source</span>
+      <a target="_blank" rel="noopener" href="https://github.com/hdwallet-io/hdwallet-online">github.com/hdwallet-io/hdwallet-online</a>
+      <span class="text-muted">Issues</span>
+      <a target="_blank" rel="noopener" href="https://github.com/hdwallet-io/hdwallet-online/issues">Report a problem</a>
+    </div>
+  </section>
+</div>

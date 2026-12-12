@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, ElementRef, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
@@ -8,6 +8,7 @@ import {
 import { StorageService } from '../../services/storage/storage.service';
 import { TerminalMessage, TerminalService } from '../../services/terminal/terminal.service';
 import { GroupBoxService } from '../../services/group-box/group-box.service';
+import { SettingsService } from '../../services/settings/settings.service';
 
 /** One block of the output pane. `html` is escaped and colored; `text` is what Copy puts on the clipboard. */
 interface OutputEntry {
@@ -39,7 +40,7 @@ export class TerminalComponent implements AfterViewInit {
   readonly copiedId = signal<number | 'all' | null>(null);
   readonly placeholder: string;
   private nextId = 0;
-  /** The raw messages on screen, saved so the pane survives a reload. */
+  /** The raw messages on screen, kept to save them when Remember is switched on. */
   private messages: TerminalMessage[] = [];
 
   readonly results = computed<OutputEntry[]>(() =>
@@ -69,11 +70,14 @@ export class TerminalComponent implements AfterViewInit {
     public storageService: StorageService,
     public terminalService: TerminalService,
     public groupBoxService: GroupBoxService,
+    private settingsService: SettingsService,
     private activatedRoute: ActivatedRoute
   ) {
     const info = this.storageService.getJSONStorage('info');
     this.placeholder = info ? syntaxJSONHighlight(info) : '';
     this.restore();
+    // "Remember output" in Settings: save what is on screen, or wipe what was saved
+    effect(() => this.settingsService.rememberOutput() ? this.save() : this.storageService.clearStorage('terminal'));
     this.terminalService.messages.pipe(takeUntilDestroyed()).subscribe((message) => this.receive(message));
   }
 
@@ -117,10 +121,12 @@ export class TerminalComponent implements AfterViewInit {
     return { id, kind, html: `<span class="tok-${kind}">${kind.toUpperCase()}</span>: ${escapeHTML(text)}`, text };
   }
 
-  // The pane is kept across reloads as the list of raw messages (never as HTML).
+  // With "Remember output" on, the pane is kept across reloads as the list of raw messages (never as HTML).
 
   private save(): void {
-    this.storageService.setJSONStorage('terminal', this.messages);
+    if (this.settingsService.rememberOutput()) {
+      this.storageService.setJSONStorage('terminal', this.messages);
+    }
   }
 
   private stored(): TerminalMessage[] {
@@ -133,6 +139,11 @@ export class TerminalComponent implements AfterViewInit {
   }
 
   private restore(): void {
+    if (!this.settingsService.rememberOutput()) {
+      // Remove output saved by older versions, which always wrote it to disk
+      this.storageService.clearStorage('terminal');
+      return;
+    }
     this.messages = this.stored();
     this.entries.set(this.messages.map((message: TerminalMessage) => this.toEntry(message)));
   }

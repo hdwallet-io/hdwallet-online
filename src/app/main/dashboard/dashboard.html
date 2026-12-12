@@ -17,6 +17,11 @@
             }
           </div>
         </fieldset>
+        <button type="button" class="custom-button icon-button" aria-label="Settings" title="Settings" (click)="settings()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
         <button type="button" class="custom-button mono sm:hidden" aria-label="Show output" (click)="terminalService.showTerminal.set(true)">{{'>_'}}</button>
       </div>
     </div>
@@ -34,6 +39,9 @@
               </div>
               <div class="disclaimer-body">
                 Sharing the information generated on this page can result in the loss of your assets. Never share your secret recovery mnemonic phrase or HD root key with anyone. Requests for this information, especially on platforms like X, Discord, Telegram, or other platforms, are scams. Avoid copying or sending this data to anyone claiming to offer help, <strong>as it could lead to irreversible loss of your assets</strong>.
+              </div>
+              <div class="disclaimer-body">
+                Keys are generated in your browser. Output is not saved unless you turn on <strong>Remember output</strong> in Settings, which keeps it in this browser's local storage.
               </div>
             </div>
           </div>
@@ -129,6 +137,9 @@
   </fieldset>
 </div>
 
+<custom-modal #settingsModal [customContentClass]="{ 'max-sm:w-[90%] max-xl:w-[80%] w-[70%]': true }">
+  <app-settings></app-settings>
+</custom-modal>
 <custom-modal #donationModal [customContentClass]="{ 'max-sm:w-[90%] max-xl:w-[80%] w-[70%]': true }">
   <app-donation></app-donation>
 </custom-modal>

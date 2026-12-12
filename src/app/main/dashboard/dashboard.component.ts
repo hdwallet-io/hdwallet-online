@@ -8,6 +8,7 @@ import { DumpsComponent } from './tabs/dumps/dumps.component';
 import { TerminalComponent } from '../terminal/terminal.component';
 import { CustomModalComponent } from '../../common/custom-modal/custom-modal.component';
 import { DonationComponent } from './donation/donation.component';
+import { SettingsComponent } from './settings/settings.component';
 import { TerminalService } from '../../services/terminal/terminal.service';
 import { ShareComponent } from './share/share.component';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -25,6 +26,7 @@ import { toBoolean } from '../../../utils';
     TerminalComponent,
     CustomModalComponent,
     DonationComponent,
+    SettingsComponent,
     ShareComponent,
     NgIf,
     NgClass,
@@ -44,6 +46,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   @Input() selectedTab: ComboboxInterface = this.tabs[0];
   @ViewChild('dashboard', { static: false }) dashboard!: ElementRef;
   @ViewChild('donationModal', { static: false }) donationModal!: CustomModalComponent;
+  @ViewChild('settingsModal', { static: false }) settingsModal!: CustomModalComponent;
   @ViewChild('shareModal', { static: false }) shareModal!: CustomModalComponent;
   @ViewChild(ToolsComponent) toolsComponent!: ToolsComponent;
   @ViewChild(DumpsComponent) dumpsComponent!: DumpsComponent;
@@ -95,6 +98,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   updateModalHeights(): void {
     this.donationModal.customModalStyle = { height: this.dashboard.nativeElement.offsetHeight + 'px' };
+    this.settingsModal.customModalStyle = { height: this.dashboard.nativeElement.offsetHeight + 'px' };
     this.shareModal.customModalStyle = { height: this.dashboard.nativeElement.offsetHeight + 'px' };
     this.changeDetectorRef.detectChanges();
   }
@@ -104,6 +108,11 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   share(data: any): void {
     this.shareComponent.updateShareData(data);
     this.shareModal.open();
+    this.renderer2.setProperty(this.main, 'scrollTop', 0);
+  }
+
+  settings(): void {
+    this.settingsModal.open();
     this.renderer2.setProperty(this.main, 'scrollTop', 0);
   }
 

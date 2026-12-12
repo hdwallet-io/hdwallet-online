@@ -59,6 +59,180 @@
   --hd-radius-chip: 6px;
   --hd-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  /* Page background decoration (grids, glows); none for most themes */
+  --hd-bg-image: none;
+  --hd-bg-size: auto;
+}
+
+/* Paper Wallet: light, ink on paper */
+[data-theme="paper"] {
+  color-scheme: light;
+  --hd-bg: #FAF8F3;
+  --hd-surface: #FFFFFF;
+  --hd-field: #F4F2EC;
+  --hd-field-hover: #ECE9E1;
+  --hd-pane: #F3F0E8;
+  --hd-overlay: rgba(40, 36, 28, 0.35);
+  --hd-border: rgba(27, 27, 27, 0.12);
+  --hd-border-subtle: rgba(27, 27, 27, 0.08);
+  --hd-border-strong: rgba(27, 27, 27, 0.30);
+  --hd-text: #1B1B1B;
+  --hd-muted: #5F5B53;
+  --hd-faint: #8C877C;
+  --hd-disabled: #B9B4A8;
+  --hd-accent: #2257D6;
+  --hd-accent-hover: #1A46B0;
+  --hd-accent-soft: rgba(34, 87, 214, 0.10);
+  --hd-on-accent: #FFFFFF;
+  --hd-success: #1E8A55;
+  --hd-warning: #A86A12;
+  --hd-warning-soft: rgba(168, 106, 18, 0.08);
+  --hd-warning-border: rgba(168, 106, 18, 0.45);
+  --hd-danger: #C53030;
+  --hd-danger-soft: rgba(197, 48, 48, 0.10);
+  --hd-danger-border: rgba(197, 48, 48, 0.45);
+  --hd-code-key: #2257D6;
+  --hd-code-value: #1B1B1B;
+  --hd-code-literal: #A86A12;
+  --hd-code-punctuation: #8C877C;
+  --hd-code-placeholder: #B9B4A8;
+  --hd-radius-card: 8px;
+  --hd-radius-field: 6px;
+  --hd-radius-chip: 4px;
+  --hd-font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --hd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Vault: navy and gold, like a hardware wallet */
+[data-theme="vault"] {
+  --hd-bg: #0A1424;
+  --hd-surface: #0F1D33;
+  --hd-field: #14263F;
+  --hd-field-hover: #1A2F4D;
+  --hd-pane: #071020;
+  --hd-border: rgba(224, 179, 84, 0.18);
+  --hd-border-subtle: rgba(224, 179, 84, 0.11);
+  --hd-border-strong: rgba(224, 179, 84, 0.45);
+  --hd-text: #E8EDF5;
+  --hd-muted: #93A1B8;
+  --hd-faint: #63718A;
+  --hd-disabled: #3D4A60;
+  --hd-accent: #E0B354;
+  --hd-accent-hover: #EBC877;
+  --hd-accent-soft: rgba(224, 179, 84, 0.15);
+  --hd-on-accent: #0A1424;
+  --hd-code-key: #E0B354;
+  --hd-code-value: #E8EDF5;
+  --hd-code-literal: #7FB2FF;
+  --hd-code-punctuation: #93A1B8;
+  --hd-code-placeholder: #63718A;
+  --hd-radius-card: 6px;
+  --hd-radius-field: 4px;
+  --hd-radius-chip: 3px;
+  --hd-font-sans: 'Manrope Variable', Manrope, system-ui, sans-serif;
+  --hd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Mainnet: green on black, a terminal */
+[data-theme="mainnet"] {
+  --hd-bg: #000000;
+  --hd-surface: #050A06;
+  --hd-field: #0A120C;
+  --hd-field-hover: #0F1A12;
+  --hd-pane: #000000;
+  --hd-border: rgba(57, 255, 136, 0.25);
+  --hd-border-subtle: rgba(57, 255, 136, 0.14);
+  --hd-border-strong: rgba(57, 255, 136, 0.50);
+  --hd-text: #C8FFD9;
+  --hd-muted: #5FA87A;
+  --hd-faint: #3F7A55;
+  --hd-disabled: #2E5C40;
+  --hd-accent: #39FF88;
+  --hd-accent-hover: #8DFFBF;
+  --hd-accent-soft: rgba(57, 255, 136, 0.12);
+  --hd-on-accent: #000000;
+  --hd-brand: #1F9E55;
+  --hd-success: #39FF88;
+  --hd-warning: #FFB000;
+  --hd-warning-soft: rgba(255, 176, 0, 0.10);
+  --hd-warning-border: rgba(255, 176, 0, 0.45);
+  --hd-danger: #FF5F5F;
+  --hd-code-key: #39FF88;
+  --hd-code-value: #C8FFD9;
+  --hd-code-literal: #FFB000;
+  --hd-code-punctuation: #5FA87A;
+  --hd-code-placeholder: #3F7A55;
+  --hd-radius-card: 0;
+  --hd-radius-field: 0;
+  --hd-radius-chip: 0;
+  --hd-font-sans: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Blueprint: a technical drawing on a grid */
+[data-theme="blueprint"] {
+  --hd-bg: #0E2A47;
+  --hd-surface: #12324F;
+  --hd-field: #173A5C;
+  --hd-field-hover: #1D4469;
+  --hd-pane: #0A2038;
+  --hd-border: rgba(255, 255, 255, 0.28);
+  --hd-border-subtle: rgba(255, 255, 255, 0.16);
+  --hd-border-strong: rgba(255, 255, 255, 0.50);
+  --hd-text: #F2F7FF;
+  --hd-muted: #9CC0E6;
+  --hd-faint: #6F8FB2;
+  --hd-disabled: #4A6A8C;
+  --hd-accent: #5CE1E6;
+  --hd-accent-hover: #A6F2F4;
+  --hd-accent-soft: rgba(92, 225, 230, 0.15);
+  --hd-on-accent: #0E2A47;
+  --hd-code-key: #5CE1E6;
+  --hd-code-value: #F2F7FF;
+  --hd-code-literal: #FFD36E;
+  --hd-code-punctuation: #9CC0E6;
+  --hd-code-placeholder: #6F8FB2;
+  --hd-radius-card: 0;
+  --hd-radius-field: 0;
+  --hd-radius-chip: 0;
+  --hd-font-sans: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --hd-font-mono: 'Space Mono', ui-monospace, monospace;
+  --hd-bg-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  --hd-bg-size: 24px 24px;
+}
+
+/* Aurora: violet and teal glows */
+[data-theme="aurora"] {
+  --hd-bg: #0D0B1A;
+  --hd-surface: #15122A;
+  --hd-field: #1C1835;
+  --hd-field-hover: #241F42;
+  --hd-pane: #0A0815;
+  --hd-border: rgba(255, 255, 255, 0.09);
+  --hd-border-subtle: rgba(255, 255, 255, 0.06);
+  --hd-border-strong: rgba(167, 139, 250, 0.45);
+  --hd-text: #ECEAF6;
+  --hd-muted: #9A94B8;
+  --hd-faint: #6B6589;
+  --hd-disabled: #45405F;
+  --hd-accent: #8B5CF6;
+  --hd-accent-hover: #A78BFA;
+  --hd-accent-soft: rgba(139, 92, 246, 0.20);
+  --hd-on-accent: #FFFFFF;
+  --hd-brand: #14B8A6;
+  --hd-code-key: #C4B5FD;
+  --hd-code-value: #DCD8EE;
+  --hd-code-literal: #5EEAD4;
+  --hd-code-punctuation: #9A94B8;
+  --hd-code-placeholder: #6B6589;
+  --hd-radius-card: 14px;
+  --hd-radius-field: 10px;
+  --hd-radius-chip: 8px;
+  --hd-font-sans: 'Sora Variable', Sora, system-ui, sans-serif;
+  --hd-font-mono: 'Fira Code Variable', 'Fira Code', ui-monospace, monospace;
+  --hd-bg-image: radial-gradient(600px 420px at 8% 0%, rgba(139, 92, 246, 0.22), transparent 70%), radial-gradient(620px 460px at 100% 100%, rgba(20, 184, 166, 0.16), transparent 70%);
+  --hd-bg-size: auto;
 }
 
 /* Tailwind utilities (bg-surface, text-muted, border-subtle, rounded-card, font-mono, ...) */

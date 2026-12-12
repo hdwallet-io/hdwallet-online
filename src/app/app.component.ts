@@ -6,6 +6,7 @@ import { info } from '@hdwallet/core';
 
 import { TerminalService } from './services/terminal/terminal.service';
 import { StorageService } from './services/storage/storage.service';
+import { SettingsService } from './services/settings/settings.service';
 
 /** Google Analytics, loaded in index.html (absent when blocked). */
 declare const gtag: ((...args: unknown[]) => void) | undefined;
@@ -21,7 +22,9 @@ export class AppComponent implements OnInit {
   constructor(
     private terminalService: TerminalService,
     private storageService: StorageService,
-    router: Router
+    router: Router,
+    // Created here so the saved theme is applied on every page, before any tab loads
+    settingsService: SettingsService
   ) {
     // Keep Analytics on the path only as the app navigates; query strings can hold secrets
     router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
