@@ -55,10 +55,10 @@
     }
     @if (derivable()) {
       <div class="flex flex-wrap gap-0.5" role="tablist">
-        @for (derivation of derivations; track derivation) {
+        <!-- Only the derivations the HD standard supports -->
+        @for (derivation of allowedDerivations(); track derivation) {
           <button type="button" role="tab" class="tab-item px-2"
                   [class.active]="state().derivation === derivation"
-                  [disabled]="!allowedDerivations().includes(derivation)"
                   (click)="selectDerivation(derivation)">{{ derivation }}</button>
         }
       </div>

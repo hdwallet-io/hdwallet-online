@@ -19,7 +19,7 @@ import {
 import { activeSourceFields, findSource, sourcesFor, SourceDef } from './dumps.sources';
 import {
   defaultDerivation, defaultHDFor, defaultInclude, defaultPublicKeyType, defaultSemantic, defaultSymbolFor,
-  DERIVATIONS, derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
+  derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
 } from './dumps.options';
 import { DERIVATION_FIELDS, DerivationField, pathDiagram, PathSegment } from './dumps.derivation';
 import { applyDerivation, createHDWallet, decryptWIF, expectedDumps, streamDumps } from './dumps.generator';
@@ -52,7 +52,6 @@ export class DumpsComponent implements OnInit {
 
   @Output() onShareModalOpen: EventEmitter<DictionaryInterface> = new EventEmitter<DictionaryInterface>();
 
-  readonly derivations: string[] = DERIVATIONS;
   readonly form: FormGroup;
   readonly isLoading = signal<boolean>(false);
 

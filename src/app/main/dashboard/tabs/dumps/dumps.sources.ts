@@ -9,7 +9,7 @@
  */
 
 import { FieldKey } from './dumps.fields';
-import { DumpsState, HDFamily, familyOf, isPublicKeyTypeLocked, isShelley } from './dumps.options';
+import { DumpsState, HDFamily, familyOf, hasFixedPublicKeyType, isShelley } from './dumps.options';
 
 export type SourceKey =
   | 'entropy' | 'mnemonic' | 'seed' | 'private-key' | 'public-key' | 'wif'
@@ -38,10 +38,11 @@ export interface SourceDef {
 
 // Reusable field rules
 
-const publicKeyType: SourceField = { key: 'publicKeyType', locked: isPublicKeyTypeLocked };
+/** Hidden where the curve or the coin fixes the key type (Ed25519, EVM, Cosmos), since there is nothing to choose. */
+const publicKeyType: SourceField = { key: 'publicKeyType', when: (state: DumpsState) => !hasFixedPublicKeyType(state) };
 const semantic: SourceField = { key: 'semantic' };
-/** Single keys only carry a semantic on BIP141, where it picks the script type. */
-const semanticForKeys: SourceField = { key: 'semantic', locked: (state: DumpsState) => state.hd !== 'BIP141' };
+/** Single keys only carry a semantic on BIP141, where it picks the script type; elsewhere it is hidden. */
+const semanticForKeys: SourceField = { key: 'semantic', when: (state: DumpsState) => state.hd === 'BIP141' };
 const passphrase: SourceField = { key: 'passphrase' };
 /** With BIP38 ticked the WIF field takes an encrypted `6P...` key, unlocked with this passphrase. */
 const bip38Passphrase: SourceField = { key: 'passphrase', when: (state: DumpsState) => state.bip38 };

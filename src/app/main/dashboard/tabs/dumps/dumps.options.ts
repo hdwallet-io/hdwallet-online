@@ -51,7 +51,7 @@ const DEFAULT_SYMBOLS: Record<string, string> = {
   'SLIP10-Secp256k1': 'BTC'
 };
 
-export function isPublicKeyTypeLocked(state: DumpsState): boolean {
+export function hasFixedPublicKeyType(state: DumpsState): boolean {
   return ED25519_ECCS.includes(state.ecc) || FIXED_KEY_TYPE_SYMBOLS.includes(state.symbol);
 }
 
@@ -165,7 +165,8 @@ export function derivationOptions(hd: string, from: string): string[] {
   switch (familyOf(hd)) {
     case 'bip':
       if (['BIP44', 'BIP49', 'BIP84', 'BIP86'].includes(hd)) return [hd];
-      return from === 'xpublic-key' ? ['Custom'] : ['Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'CIP1852', 'HDW'];
+      // CIP1852 is Cardano's own derivation, offered only by the Cardano HD below
+      return from === 'xpublic-key' ? ['Custom'] : ['Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'HDW'];
     case 'cardano':
       return from === 'xpublic-key' ? ['Custom'] : ['Custom', 'BIP44', 'CIP1852'];
     case 'electrum-v1':
