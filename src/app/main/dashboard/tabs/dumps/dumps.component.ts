@@ -263,6 +263,13 @@ export class DumpsComponent implements OnInit {
     this.openGenerator.set(null);
   }
 
+  /** Dropdowns and checkboxes of the source, laid out side by side (Strict and BIP38 sit next to their key instead). */
+  readonly sourceOptions = computed(() => this.sourceFields().filter((field) =>
+    FIELDS[field.key].input !== 'text' && !this.isInlineCheckbox(field.key)
+  ));
+  /** Keys, phrases and other text fields of the source, one per row. */
+  readonly sourceInputs = computed(() => this.sourceFields().filter((field) => FIELDS[field.key].input === 'text'));
+
   /** The checkbox shown next to this source field, when the source has it. */
   inlineCheckboxOf(key: FieldKey): FieldKey | null {
     const checkbox = INLINE_CHECKBOXES[key];
@@ -274,9 +281,19 @@ export class DumpsComponent implements OnInit {
     return this.sourceFields().some((field) => INLINE_CHECKBOXES[field.key] === key);
   }
 
-  /** Keys and paths get the full row; short indexes share it. */
+  /**
+   * Columns for a row of short fields, chosen so the last row is not left half empty:
+   * 2 and 4 fields in two columns, 3, 5 and 6 in three. Narrow screens always use two.
+   */
+  gridFor(count: number): string {
+    return count === 3 || count >= 5
+      ? 'grid grid-cols-3 max-xl:grid-cols-2 gap-2.5'
+      : 'grid grid-cols-2 gap-2.5';
+  }
+
+  /** Keys get the full row; short indexes share it. */
   isWide(key: FieldKey): boolean {
-    return !!FIELDS[key].secret || key === 'path';
+    return !!FIELDS[key].secret;
   }
 
   /** A select with a single choice has nothing to pick, so it is shown read-only. */

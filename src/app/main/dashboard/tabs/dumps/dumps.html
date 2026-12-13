@@ -46,19 +46,27 @@
 
   <!-- 2. Source: the fields of the selected source (dumps.sources.ts) -->
   <app-step-card [step]="2" title="Source" [subtitle]="sourceLabel()" [status]="cardStatus('source')">
-    <div class="grid grid-cols-2 gap-2.5">
-      @for (item of sourceFields(); track item.key) {
+    <!-- Options (dropdowns, checkboxes) share rows first, in as many columns as leave no row half empty; keys and phrases then take a row each -->
+    @if (sourceOptions().length) {
+      <div [class]="gridFor(sourceOptions().length)">
+        @for (item of sourceOptions(); track item.key) {
+          <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
+        }
+      </div>
+    }
+    <div class="flex flex-col gap-2.5" [class.mt-2.5]="sourceOptions().length">
+      @for (item of sourceInputs(); track item.key) {
         @if (inlineCheckboxOf(item.key); as checkbox) {
           <!-- A key and its option on one row: XPrivate Key | Strict, WIF | BIP38 -->
-          <div class="field-row col-span-full">
+          <div class="field-row">
             <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
             <ng-container *ngTemplateOutlet="field; context: { key: checkbox, locked: false }"></ng-container>
           </div>
-        } @else if (!isInlineCheckbox(item.key)) {
+        } @else {
           <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
         }
         @if (openGenerator() === item.key) {
-          <app-generator class="col-span-full" [kind]="$any(item.key)" [state]="state()"
+          <app-generator [kind]="$any(item.key)" [state]="state()"
                          (generated)="fillGenerated(item.key, $event)" (closed)="openGenerator.set(null)"></app-generator>
         }
       }
@@ -107,7 +115,8 @@
         </div>
       }
 
-      <div class="grid grid-cols-3 max-xl:grid-cols-2 gap-2.5">
+      <!-- Custom: the path with its preset beside it; the others: indexes side by side -->
+      <div [class]="state().derivation === 'Custom' ? 'grid grid-cols-[minmax(0,1fr)_180px] max-sm:grid-cols-1 gap-2.5' : gridFor(derivationFields().length)">
         @for (item of derivationFields(); track item.key) {
           <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.key === 'path' && !!state().customClient, input: item.input }"></ng-container>
         }
