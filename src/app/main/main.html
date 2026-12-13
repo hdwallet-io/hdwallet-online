@@ -1,9 +1,24 @@
-<div class="grid h-screen gap-0" [ngClass]="gridCols">
+<div class="grid h-screen gap-0 relative" [ngClass]="gridCols"
+     [style.grid-template-columns]="isResizable() && showTerminal ? dashboardWidth() + 'px minmax(0, 1fr)' : null"
+     [class.select-none]="isDragging()">
   <div #main class="relative max-sm:col-span-full overflow-auto page-bg sm:border-r sm:border-line"
        style="scroll-behavior: smooth;">
-    <app-dashboard [main]="main"></app-dashboard>
+    <!-- Mainnet only: faint falling hex and dollar signs behind the form; other themes keep a solid background -->
+    @if (isMainnet()) {
+      <app-digital-rain></app-digital-rain>
+    }
+    <app-dashboard class="relative z-[1] block" [main]="main"></app-dashboard>
   </div>
   <div class="h-screen overflow-hidden bg-pane" *ngIf="showTerminal">
     <app-terminal></app-terminal>
   </div>
+
+  <!-- Drag to resize the form, up to 40% of the window; double-click for the default -->
+  @if (isResizable() && showTerminal) {
+    <div class="divider" [class.dragging]="isDragging()" [style.left.px]="dashboardWidth()"
+         role="separator" aria-orientation="vertical" aria-label="Resize the form" tabindex="0"
+         [attr.aria-valuenow]="dashboardWidth()" [attr.aria-valuemin]="400" [attr.aria-valuemax]="maxWidth()"
+         (pointerdown)="startDrag($event)" (pointermove)="drag($event)" (pointerup)="endDrag($event)"
+         (pointercancel)="endDrag($event)" (dblclick)="resetWidth()" (keydown)="nudge($event)"></div>
+  }
 </div>
