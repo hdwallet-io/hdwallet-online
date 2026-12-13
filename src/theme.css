@@ -59,6 +59,11 @@
   --hd-radius-chip: 6px;
   --hd-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  /* Logo colors: the shape is fixed, its paint follows the theme */
+  --hd-logo-body: #83B9FF;
+  --hd-logo-card: #0C7B93;
+  --hd-logo-inside: #0B0F14;
+  --hd-logo-text: #83B9FF;
 
   /* Page background decoration (grids, glows); none for most themes */
   --hd-bg-image: none;
@@ -102,6 +107,10 @@
   --hd-radius-chip: 4px;
   --hd-font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --hd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --hd-logo-body: #2257D6;
+  --hd-logo-card: #16378F;
+  --hd-logo-inside: #FFFFFF;
+  --hd-logo-text: #2257D6;
 }
 
 /* Vault: navy and gold, like a hardware wallet */
