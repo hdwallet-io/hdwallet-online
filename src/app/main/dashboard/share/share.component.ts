@@ -4,7 +4,7 @@ import { DictionaryInterface } from '../../../../interfaces';
 import { copyToClipboard } from '../../../../utils';
 import { FieldKey, FIELDS } from '../tabs/dumps/dumps.fields';
 
-const endpoint: string = 'https://hdwallet.online/dumps';
+const endpoint: string = 'https://hdwallet.online';
 
 /** Parts of the link that are always there: without them the link would not open the same form. */
 const REQUIRED: string[] = ['ecc', 'symbol', 'network', 'hd', 'from', 'format'];

@@ -1,0 +1,159 @@
+/**
+ * The Generate panel under a Source field: makes a new entropy, mnemonic, seed
+ * or passphrase and hands it back to fill the field.
+ *
+ * The client, language and types come from the Dumps form, so the result always
+ * fits the selected cryptocurrency and HD standard; the panel only asks for what
+ * the form does not know (strength, words, the mnemonic behind a seed, ...).
+ */
+
+import { Component, computed, effect, EventEmitter, input, Output } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
+import { ENTROPIES } from '@hdwallet/core/entropies';
+import { ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS } from '@hdwallet/core/mnemonics';
+import { SEEDS } from '@hdwallet/core/seeds';
+
+import { ComboboxInterface } from '../../../../../../interfaces';
+import { generatePassphrase, toTitleCase } from '../../../../../../utils';
+import { CustomComboboxComponent } from '../../../../../common/custom-combobox/custom-combobox.component';
+import { TerminalService } from '../../../../../services/terminal/terminal.service';
+import { GroupBoxService } from '../../../../../services/group-box/group-box.service';
+import { DumpsState, languageOptions } from '../dumps.options';
+
+export type GeneratorKind = 'entropy' | 'mnemonic' | 'seed' | 'passphrase';
+
+const titled = (value: string): ComboboxInterface => ({ name: toTitleCase(value), value });
+const numbered = (value: number): ComboboxInterface => ({ name: String(value), value });
+
+@Component({
+  selector: 'app-generator',
+  imports: [ReactiveFormsModule, CustomComboboxComponent],
+  templateUrl: './generator.html',
+  styleUrl: './generator.css'
+})
+export class GeneratorComponent {
+
+  readonly kind = input.required<GeneratorKind>();
+  readonly state = input.required<DumpsState>();
+  @Output() readonly generated = new EventEmitter<string>();
+  @Output() readonly closed = new EventEmitter<void>();
+
+  // Entropy
+  readonly strength = new FormControl<number | null>(null);
+  readonly strengths = computed<ComboboxInterface[]>(() => this.entropyClass()?.strengths.map(numbered) ?? []);
+
+  // Mnemonic
+  readonly from = new FormControl<'words' | 'entropy'>('words', { nonNullable: true });
+  readonly froms: ComboboxInterface[] = ['words', 'entropy'].map(titled);
+  readonly words = new FormControl<number | null>(null);
+  readonly wordsList = computed<ComboboxInterface[]>(() => this.mnemonicClass()?.wordsList.map(numbered) ?? []);
+  readonly language = new FormControl<string>('english', { nonNullable: true });
+  readonly languages = computed<ComboboxInterface[]>(() => languageOptions(this.client()));
+  readonly entropy = new FormControl<string>('', { nonNullable: true });
+
+  // Seed
+  readonly mnemonic = new FormControl<string>('', { nonNullable: true });
+  readonly passphrase = new FormControl<string>('', { nonNullable: true });
+  readonly mnemonicType = new FormControl<string>('standard', { nonNullable: true });
+  readonly mnemonicTypes: ComboboxInterface[] = Object.values(ELECTRUM_V2_MNEMONIC_TYPES).map(titled);
+
+  // Passphrase
+  readonly length = new FormControl<string>('12', { nonNullable: true });
+  readonly upperCase = new FormControl<boolean>(true, { nonNullable: true });
+  readonly lowerCase = new FormControl<boolean>(true, { nonNullable: true });
+  readonly numbers = new FormControl<boolean>(true, { nonNullable: true });
+  readonly symbols = new FormControl<boolean>(false, { nonNullable: true });
+
+  /** The client of the Dumps form: BIP39, Electrum-V1, Electrum-V2, Monero, Algorand or Cardano (seeds only). */
+  readonly client = computed<string>(() => this.state().client ?? 'BIP39');
+  /** Electrum-V2 mnemonics carry a type; the mnemonic source has it in the form, the seed source asks here. */
+  readonly isElectrumV2 = computed<boolean>(() => this.client() === 'Electrum-V2');
+  /** Read through a computed so typing elsewhere in the form does not reset the panel. */
+  private readonly formLanguage = computed<string>(() => this.state().language ?? 'english');
+  readonly title = computed<string>(() => `Generate ${toTitleCase(this.kind())}`);
+
+  private readonly entropyClass = computed(() => this.find(() => ENTROPIES.getEntropyClass(this.client())));
+  private readonly mnemonicClass = computed(() => this.find(() => MNEMONICS.getMnemonicClass(this.client())));
+
+  constructor(
+    private terminalService: TerminalService,
+    private groupBoxService: GroupBoxService
+  ) {
+    // Start from the first strength and word count the client offers, and keep the language valid
+    effect(() => {
+      this.strength.setValue(this.strengths()[0]?.value ?? null);
+      this.words.setValue(this.wordsList()[0]?.value ?? null);
+      const languages = this.languages().map((item: ComboboxInterface) => item.value);
+      const wanted = this.formLanguage();
+      this.language.setValue(languages.includes(wanted) ? wanted : languages.includes('english') ? 'english' : languages[0] ?? 'english');
+    });
+  }
+
+  /** Seeds of BIP39, Electrum-V2 and the Ledger Cardano types take a passphrase. */
+  hasSeedPassphrase(): boolean {
+    const state = this.state();
+    return ['BIP39', 'Electrum-V2'].includes(this.client()) ||
+      (this.client() === 'Cardano' && ['byron-ledger', 'shelley-ledger'].includes(state.cardanoType));
+  }
+
+  generate(): void {
+    try {
+      const value = this.make();
+      if (value === null) return;
+      this.groupBoxService.update(null, null);
+      this.generated.emit(value);
+    } catch (error) {
+      this.fail((error as Error)?.message || `Invalid ${this.client()} ${this.kind()}`);
+    }
+  }
+
+  private make(): string | null {
+    const state = this.state();
+    switch (this.kind()) {
+      case 'entropy':
+        return this.entropyClass()!.generate(this.strength.value!);
+      case 'mnemonic': {
+        const options = { mnemonicType: this.isElectrumV2() ? state.mnemonicType ?? 'standard' : undefined };
+        const mnemonic = this.mnemonicClass()!;
+        if (this.from.value === 'entropy') {
+          if (!this.entropy.value.trim()) return this.fail('Entropy is required');
+          return mnemonic.fromEntropy(this.entropy.value.trim(), this.language.value, options);
+        }
+        return mnemonic.fromWords(this.words.value!, this.language.value, options);
+      }
+      case 'seed': {
+        if (!this.mnemonic.value.trim()) return this.fail('Mnemonic is required');
+        return SEEDS.getSeedClass(this.client()).fromMnemonic(this.mnemonic.value.trim(), {
+          mnemonicType: this.isElectrumV2() ? this.mnemonicType.value : undefined,
+          cardanoType: this.client() === 'Cardano' ? state.cardanoType : undefined,
+          passphrase: this.hasSeedPassphrase() && this.passphrase.value ? this.passphrase.value : undefined
+        });
+      }
+      case 'passphrase': {
+        const length = Number(this.length.value);
+        if (!/^\d+$/.test(this.length.value) || length < 1 || length > 999) {
+          return this.fail('Length must be a number from 1 to 999');
+        }
+        if (!(this.upperCase.value || this.lowerCase.value || this.numbers.value || this.symbols.value)) {
+          return this.fail('Select at least one of upper case, lower case, numbers or symbols');
+        }
+        return generatePassphrase(length, this.upperCase.value, this.lowerCase.value, this.numbers.value, this.symbols.value);
+      }
+    }
+  }
+
+  private fail(message: string): null {
+    this.terminalService.update(message, 'error');
+    this.groupBoxService.update('source', 'error');
+    return null;
+  }
+
+  private find<T>(get: () => T): T | null {
+    try {
+      return get();
+    } catch {
+      return null;
+    }
+  }
+}

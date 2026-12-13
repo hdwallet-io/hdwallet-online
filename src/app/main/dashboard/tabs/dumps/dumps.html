@@ -20,8 +20,16 @@
       @default {
         <fieldset class="field" [attr.data-field]="key" [class.col-span-full]="isWide(key)" [disabled]="locked" (focusin)="focusedField.set(key)" (focusout)="focusedField.set(null)">
           <label class="uppercase">{{ labelOf(key) }}</label>
-          <input type="text" class="custom-input" [class.mono]="def(key).secret" [formControlName]="key"
-                 [placeholder]="def(key).placeholder ?? ''" autocomplete="off" spellcheck="false">
+          <div class="input-wrap">
+            <input type="text" class="custom-input" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [formControlName]="key"
+                   [placeholder]="def(key).placeholder ?? ''" autocomplete="off" spellcheck="false">
+            @if (canGenerate(key)) {
+              <!-- Opens the generator panel under this field -->
+              <button type="button" class="input-action" [class.active]="openGenerator() === key"
+                      [attr.aria-expanded]="openGenerator() === key" [title]="'Generate a new ' + labelOf(key).toLowerCase()"
+                      (click)="toggleGenerator(key)">Generate</button>
+            }
+          </div>
         </fieldset>
       }
     }
@@ -48,6 +56,10 @@
           </div>
         } @else if (!isInlineCheckbox(item.key)) {
           <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
+        }
+        @if (openGenerator() === item.key) {
+          <app-generator class="col-span-full" [kind]="$any(item.key)" [state]="state()"
+                         (generated)="fillGenerated(item.key, $event)" (closed)="openGenerator.set(null)"></app-generator>
         }
       }
     </div>

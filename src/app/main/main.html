@@ -1,7 +1,7 @@
 <div class="grid h-screen gap-0" [ngClass]="gridCols">
   <div #main class="relative max-sm:col-span-full overflow-auto page-bg sm:border-r sm:border-line"
        style="scroll-behavior: smooth;">
-    <app-dashboard [main]="main" [selectedTab]="tab"></app-dashboard>
+    <app-dashboard [main]="main"></app-dashboard>
   </div>
   <div class="h-screen overflow-hidden bg-pane" *ngIf="showTerminal">
     <app-terminal></app-terminal>

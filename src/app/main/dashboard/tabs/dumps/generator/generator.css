@@ -1,0 +1,84 @@
+/* An inset box under the field it fills */
+:host {
+  display: block;
+}
+
+.generator {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border: 1px dashed var(--hd-border);
+  border-radius: var(--hd-radius-field);
+}
+
+.generator-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.generator-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--hd-text);
+}
+
+.generator-client {
+  font-size: 12px;
+  color: var(--hd-muted);
+}
+
+.generator-close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--hd-muted);
+  cursor: pointer;
+}
+
+.generator-close:hover {
+  color: var(--hd-text);
+  background-color: var(--hd-field-hover);
+}
+
+.generator-close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Options grow to share the row; text inputs get more room; the button stays at the end */
+.generator-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.generator-row > .field {
+  flex: 1 1 110px;
+  width: auto;
+}
+
+.generator-row > .field.grow {
+  flex: 3 1 220px;
+}
+
+.generator-checks {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 8px 16px;
+  padding-bottom: 2px;
+}
+
+.generator-go {
+  flex: none;
+  margin-left: auto;
+}

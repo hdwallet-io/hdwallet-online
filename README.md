@@ -15,7 +15,7 @@ Try it live at https://hdwallet.online.
 3. **Derivation**: choose a path standard and the ranges to walk, e.g. addresses `0-10`. The path is drawn as a diagram; click any level to edit it.
 4. **Output**: stream the results as JSON or CSV, then copy them, save them to a file, or share the setup as a link.
 
-**Tools** generates the building blocks on their own: entropy, mnemonics, seeds and random passphrases.
+**Generate** buttons inside the Entropy, Mnemonic, Seed and Passphrase fields make a new one that fits the selected cryptocurrency: pick the strength, word count or length, and it fills the field.
 
 **Settings** (the gear in the header) picks one of six themes (Obsidian, Paper Wallet, Vault, Mainnet, Blueprint, Aurora) or matches your system's light or dark mode.
 
@@ -24,17 +24,17 @@ Try it live at https://hdwallet.online.
 - Keys are generated in your browser. There is no back end.
 - Output is not saved unless you turn on **Remember output** in Settings, which keeps it in this browser's local storage. **Reset this device** in Settings removes everything the app stored.
 - **Share** leaves secrets (mnemonics, seeds, private keys, passphrases) out of the link unless you tick them, and warns you when a link contains them.
-- Analytics only ever sees the page path (e.g. `/dumps/slip10-secp256k1/BTC`), never the query string that a shared link may carry.
+- Analytics only ever sees the page path (e.g. `/slip10-secp256k1/BTC`), never the query string that a shared link may carry.
 
 ## Shareable links
 
 Every input can be set from the URL, so a link reopens the form exactly as it was:
 
 ```
-https://hdwallet.online/dumps/slip10-secp256k1/BTC?hd=BIP84&from=mnemonic&mnemonic=...&address=0-10&format=JSON&generate=true
+https://hdwallet.online/slip10-secp256k1/BTC?hd=BIP84&from=mnemonic&mnemonic=...&address=0-10&format=JSON&generate=true
 ```
 
-The path holds the curve and cryptocurrency; the query holds everything else, using the field names shown in the form (`hd`, `from`, `mnemonic`, `passphrase`, `derivation`, `account`, `change`, `address`, `format`, `exclude`, `include`, ...). Add `generate=true` to run it on open, or `save=true` to download the result.
+The path holds the curve and cryptocurrency; the query holds everything else, using the field names shown in the form (`hd`, `from`, `mnemonic`, `passphrase`, `derivation`, `account`, `change`, `address`, `format`, `exclude`, `include`, ...). Add `generate=true` to run it on open, or `save=true` to download the result. Older `/dumps/...` links still work and redirect to the same setup.
 
 ## Development
 

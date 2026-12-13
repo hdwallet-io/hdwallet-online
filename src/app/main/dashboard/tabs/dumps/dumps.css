@@ -177,3 +177,36 @@ button.path-chip:hover,
   flex: none;
   width: auto;
 }
+
+/* A Generate button inside the Entropy, Mnemonic, Seed and Passphrase boxes */
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .custom-input.has-action {
+  padding-right: 92px;
+}
+
+.input-action {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: calc(var(--hd-radius-field) - 2px);
+  font-family: var(--hd-font-button);
+  font-size: 12px;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--hd-accent);
+  background-color: var(--hd-accent-soft);
+  cursor: pointer;
+}
+
+.input-action:hover,
+.input-action.active {
+  color: var(--hd-on-accent);
+  background-color: var(--hd-accent);
+}

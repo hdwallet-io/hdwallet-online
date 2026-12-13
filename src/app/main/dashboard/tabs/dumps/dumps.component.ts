@@ -13,6 +13,7 @@ import { TerminalService } from '../../../../services/terminal/terminal.service'
 import { GroupBoxService } from '../../../../services/group-box/group-box.service';
 import { CustomComboboxComponent } from '../../../../common/custom-combobox/custom-combobox.component';
 import { StepCardComponent } from '../../../../common/step-card/step-card.component';
+import { GeneratorComponent } from './generator/generator.component';
 import {
   createDumpsForm, describeError, ELECTRUM_CHANGE_VALIDATORS, FieldDef, FieldInput, FieldKey, FIELDS, fieldFromParam
 } from './dumps.fields';
@@ -28,6 +29,8 @@ import { applyDerivation, createHDWallet, decryptWIF, expectedDumps, streamDumps
 export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
 
 const SELECT_KEYS: FieldKey[] = (Object.keys(FIELDS) as FieldKey[]).filter((key: FieldKey) => FIELDS[key].input === 'select');
+/** Source fields with a Generate button that opens the generator panel. */
+const GENERATED_KEYS: FieldKey[] = ['entropy', 'mnemonic', 'seed', 'passphrase'];
 /** Checkboxes shown on the same row as the key they modify. */
 const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = { xprivateKey: 'strict', xpublicKey: 'strict', wif: 'bip38' };
 
@@ -45,7 +48,7 @@ const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = { xprivateKey: 's
  */
 @Component({
   selector: 'app-dumps',
-  imports: [ReactiveFormsModule, NgTemplateOutlet, CustomComboboxComponent, StepCardComponent],
+  imports: [ReactiveFormsModule, NgTemplateOutlet, CustomComboboxComponent, StepCardComponent, GeneratorComponent],
   providers: [StorageService],
   templateUrl: './dumps.html',
   styleUrl: './dumps.css'
@@ -95,7 +98,7 @@ export class DumpsComponent implements OnInit {
     this.watch('ecc', (ecc: string) => { this.selectEcc(ecc); this.updateRoute(); });
     this.watch('symbol', (symbol: string) => { this.selectSymbol(symbol); this.updateRoute(); });
     this.watch('hd', (hd: string) => this.selectHD(hd));
-    this.watch('from', (from: string) => this.selectFrom(from));
+    this.watch('from', (from: string) => { this.selectFrom(from); this.openGenerator.set(null); });
     this.watch('client', () => this.keepValid('language', 'english'));
     this.watch('customClient', (path: string | null) => path && this.set('path', path));
     this.watch('derivation', () => this.updateChangeValidators());
@@ -103,7 +106,7 @@ export class DumpsComponent implements OnInit {
 
     if (this.storageService.getStorage('disclaimer') === 'true') {
       this.initFromURL();
-    } else if (this.router.url.startsWith('/dumps')) {
+    } else {
       // Remember the link so it can be applied once the disclaimer is accepted
       this.storageService.setPendingAction(this.router.url.slice(1));
     }
@@ -151,9 +154,9 @@ export class DumpsComponent implements OnInit {
     this.selectHD(hds.includes(this.value('hd')) ? this.value('hd') : defaultHDFor(symbol, ecc));
   }
 
-  /** Keeps the address bar on /dumps/:ecc/:symbol for the current selection. */
+  /** Keeps the address bar on /:ecc/:symbol for the current selection. */
   private updateRoute(): void {
-    this.router.navigate(['dumps', toLowerCase(this.value('ecc')), this.value('symbol')], {
+    this.router.navigate([toLowerCase(this.value('ecc')), this.value('symbol')], {
       replaceUrl: true, queryParamsHandling: 'preserve'
     });
   }
@@ -240,6 +243,26 @@ export class DumpsComponent implements OnInit {
     return `${segment.hardened ? 'Hardened · ' : ''}Edit ${FIELDS[segment.field].label}`;
   }
 
+  /** The source field whose generator panel is open. */
+  readonly openGenerator = signal<FieldKey | null>(null);
+
+  /** Entropy, mnemonic, seed and the mnemonic passphrase can be generated; a BIP38 passphrase cannot. */
+  canGenerate(key: FieldKey): boolean {
+    return GENERATED_KEYS.includes(key) && !(key === 'passphrase' && this.state().from === 'wif');
+  }
+
+  toggleGenerator(key: FieldKey): void {
+    this.openGenerator.set(this.openGenerator() === key ? null : key);
+  }
+
+  /** Puts a generated value in its field and closes the panel. */
+  fillGenerated(key: FieldKey, value: string): void {
+    const control = this.form.get(key)!;
+    control.setValue(value);
+    control.markAsDirty();
+    this.openGenerator.set(null);
+  }
+
   /** The checkbox shown next to this source field, when the source has it. */
   inlineCheckboxOf(key: FieldKey): FieldKey | null {
     const checkbox = INLINE_CHECKBOXES[key];
@@ -265,7 +288,7 @@ export class DumpsComponent implements OnInit {
     return this.groupBoxService.statusOf(card);
   }
 
-  // URL: /dumps/:ecc/:symbol?hd=BIP44&from=mnemonic&...
+  // URL: /:ecc/:symbol?hd=BIP44&from=mnemonic&...
 
   /** Fills the form from the current URL. Also called by the dashboard once the disclaimer is accepted. */
   initFromURL(eccParam?: string, symbolParam?: string): void {
