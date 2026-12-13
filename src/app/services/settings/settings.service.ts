@@ -20,13 +20,18 @@ export const THEMES: ThemeOption[] = [
   { key: 'aurora', name: 'Aurora', description: 'Violet and teal glows', swatch: ['#0D0B1A', '#1C1835', '#8B5CF6'] }
 ];
 
+export type OutputView = 'text' | 'cards';
+
 interface StoredSettings {
   theme?: ThemeName | 'system';
   rememberOutput?: boolean;
+  outputView?: OutputView;
 }
 
 /** Everything the app keeps in localStorage; Reset removes exactly these. */
-const STORAGE_KEYS: string[] = ['settings', 'terminal', 'disclaimer', 'info', 'remember-output', 'action'];
+const STORAGE_KEYS: string[] = [
+  'settings', 'terminal', 'disclaimer', 'info', 'remember-output', 'action', 'dashboard-width', 'generator-choices', 'library-stats'
+];
 
 /**
  * User preferences, saved in this browser's localStorage under `settings`.
@@ -48,6 +53,9 @@ export class SettingsService {
     this.stored.rememberOutput ?? localStorage.getItem('remember-output') === 'true'
   );
 
+  /** How results show in the output pane: JSON/CSV text, or one card of labelled rows per result. */
+  readonly outputView = signal<OutputView>(this.stored.outputView === 'cards' ? 'cards' : 'text');
+
   readonly activeTheme = computed<ThemeName>(() => {
     const theme = this.theme();
     if (theme !== 'system') return theme;
@@ -60,7 +68,7 @@ export class SettingsService {
 
     effect(() => document.documentElement.setAttribute('data-theme', this.activeTheme()));
     effect(() => {
-      const settings: StoredSettings = { theme: this.theme(), rememberOutput: this.rememberOutput() };
+      const settings: StoredSettings = { theme: this.theme(), rememberOutput: this.rememberOutput(), outputView: this.outputView() };
       localStorage.setItem('settings', JSON.stringify(settings));
     });
   }

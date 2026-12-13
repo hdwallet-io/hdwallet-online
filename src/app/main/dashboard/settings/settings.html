@@ -7,6 +7,11 @@
   <!-- Appearance -->
   <section class="section">
     <h4 class="section-title">Theme</h4>
+    <!-- Phones: one dropdown; wider screens: the list of theme cards below -->
+    <div class="theme-select">
+      <custom-combobox [customOptions]="themeOptions" [formControl]="themeControl" aria-label="Theme"></custom-combobox>
+      <span class="text-xs text-muted">{{ themeDescription() }}</span>
+    </div>
     <div class="themes" role="radiogroup" aria-label="Theme">
       <button type="button" role="radio" class="theme" [class.active]="settings.theme() === 'system'"
               [attr.aria-checked]="settings.theme() === 'system'" (click)="selectTheme('system')">
@@ -39,7 +44,7 @@
     <h4 class="section-title">Output</h4>
     <div class="row">
       <div class="flex flex-col gap-1 min-w-0">
-        <span class="text-sm font-medium">Remember output</span>
+        <span class="text-sm font-medium">Remember</span>
         <span class="text-xs text-muted">
           Keep generated results after a reload, in this browser's local storage.
           Leave it off on shared computers: results can include mnemonics and private keys.
@@ -49,6 +54,18 @@
               [attr.aria-checked]="settings.rememberOutput()" aria-label="Remember output" (click)="toggleRemember()">
         <span class="switch-thumb"></span>
       </button>
+    </div>
+    <div class="row">
+      <div class="flex flex-col gap-1 min-w-0">
+        <span class="text-sm font-medium">View</span>
+        <span class="text-xs text-muted">Show each result as JSON or CSV text, or as a card of labelled rows.</span>
+      </div>
+      <div class="view-choice" role="radiogroup" aria-label="Output view">
+        @for (view of outputViews; track view.key) {
+          <button type="button" role="radio" class="view-option" [class.active]="settings.outputView() === view.key"
+                  [attr.aria-checked]="settings.outputView() === view.key" (click)="settings.outputView.set(view.key)">{{ view.name }}</button>
+        }
+      </div>
     </div>
   </section>
 

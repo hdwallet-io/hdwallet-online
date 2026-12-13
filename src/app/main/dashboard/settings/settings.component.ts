@@ -1,23 +1,46 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, effect, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { info } from '@hdwallet/core';
 
-import { SettingsService, THEMES, ThemeName } from '../../../services/settings/settings.service';
+import { SettingsService, THEMES, ThemeName, OutputView } from '../../../services/settings/settings.service';
+import { CustomComboboxComponent } from '../../../common/custom-combobox/custom-combobox.component';
+import { ComboboxInterface } from '../../../../interfaces';
 
 /** Settings dialog: theme, output storage, data on this device, and versions. */
 @Component({
   selector: 'app-settings',
+  imports: [ReactiveFormsModule, CustomComboboxComponent],
   templateUrl: './settings.html',
   styleUrl: './settings.css'
 })
 export class SettingsComponent {
 
   readonly themes = THEMES;
+  readonly outputViews: { key: OutputView; name: string }[] = [{ key: 'text', name: 'Text' }, { key: 'cards', name: 'Cards' }];
   readonly libraryVersion: string = info.__version__;
   /** Reset asks for a second click before wiping anything. */
   readonly confirmReset = signal<boolean>(false);
 
-  constructor(public settings: SettingsService) { }
+  /** On phones the themes are a dropdown instead of a list of cards. */
+  readonly themeOptions: ComboboxInterface[] = [
+    { name: 'Match system', value: 'system' },
+    ...THEMES.map((theme) => ({ name: theme.name, value: theme.key }))
+  ];
+  readonly themeControl = new FormControl<ThemeName | 'system'>('obsidian', { nonNullable: true });
+  /** The description of the chosen theme, shown under the dropdown. */
+  readonly themeDescription = computed<string>(() => {
+    const theme = this.settings.theme();
+    return theme === 'system'
+      ? 'Paper Wallet in light mode, Obsidian in dark mode'
+      : THEMES.find((item) => item.key === theme)?.description ?? '';
+  });
+
+  constructor(public settings: SettingsService) {
+    // The dropdown and the cards show the same choice
+    effect(() => this.themeControl.setValue(this.settings.theme(), { emitEvent: false }));
+    this.themeControl.valueChanges.subscribe((theme) => this.selectTheme(theme));
+  }
 
   selectTheme(theme: ThemeName | 'system'): void {
     this.settings.theme.set(theme);

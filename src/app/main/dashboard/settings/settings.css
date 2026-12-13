@@ -29,6 +29,18 @@
   gap: 8px;
 }
 
+/* On phones the seven cards would fill the screen, so a dropdown takes their place */
+.theme-select {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 639px) {
+  .theme-select { display: flex; }
+  .themes { display: none; }
+}
+
 .theme {
   display: flex;
   align-items: center;
@@ -102,6 +114,39 @@
 
 .swatch.split span {
   flex: 1;
+}
+
+/* Output view: two options side by side */
+
+.view-choice {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--hd-radius-field);
+  border: 1px solid var(--hd-border);
+  background-color: var(--hd-field);
+}
+
+.view-option {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: calc(var(--hd-radius-field) - 3px);
+  font-family: var(--hd-font-button);
+  font-size: 13px;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hd-muted);
+}
+
+.view-option:hover {
+  color: var(--hd-text);
+}
+
+.view-option.active {
+  color: var(--hd-on-accent);
+  background-color: var(--hd-accent);
 }
 
 /* Switch */
