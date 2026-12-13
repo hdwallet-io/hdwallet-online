@@ -159,3 +159,21 @@ button.path-chip:hover,
   stroke-width: 3;
   stroke-linecap: round;
 }
+
+/* A key field and its checkbox on one row; the key takes the width, the checkbox sits at the end level with the box */
+.field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.field-row > .field:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Fieldsets are width: 100% globally, so the checkbox must shrink to its label */
+.field-row > .field:last-child {
+  flex: none;
+  width: auto;
+}

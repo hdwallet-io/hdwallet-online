@@ -28,6 +28,8 @@ import { applyDerivation, createHDWallet, decryptWIF, expectedDumps, streamDumps
 export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
 
 const SELECT_KEYS: FieldKey[] = (Object.keys(FIELDS) as FieldKey[]).filter((key: FieldKey) => FIELDS[key].input === 'select');
+/** Checkboxes shown on the same row as the key they modify. */
+const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = { xprivateKey: 'strict', xpublicKey: 'strict', wif: 'bip38' };
 
 /**
  * Dumps tab: pick a cryptocurrency and a source, derive keys and stream them to the output pane.
@@ -236,6 +238,17 @@ export class DumpsComponent implements OnInit {
   segmentTitle(segment: PathSegment): string {
     if (!segment.field) return `Fixed by ${this.state().derivation}`;
     return `${segment.hardened ? 'Hardened · ' : ''}Edit ${FIELDS[segment.field].label}`;
+  }
+
+  /** The checkbox shown next to this source field, when the source has it. */
+  inlineCheckboxOf(key: FieldKey): FieldKey | null {
+    const checkbox = INLINE_CHECKBOXES[key];
+    return checkbox && this.sourceFields().some((field) => field.key === checkbox) ? checkbox : null;
+  }
+
+  /** Whether this checkbox is already shown next to its key. */
+  isInlineCheckbox(key: FieldKey): boolean {
+    return this.sourceFields().some((field) => INLINE_CHECKBOXES[field.key] === key);
   }
 
   /** Keys and paths get the full row; short indexes share it. */

@@ -40,7 +40,15 @@
   <app-step-card [step]="2" title="Source" [subtitle]="sourceLabel()" [status]="cardStatus('source')">
     <div class="grid grid-cols-2 gap-2.5">
       @for (item of sourceFields(); track item.key) {
-        <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
+        @if (inlineCheckboxOf(item.key); as checkbox) {
+          <!-- A key and its option on one row: XPrivate Key | Strict, WIF | BIP38 -->
+          <div class="field-row col-span-full">
+            <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
+            <ng-container *ngTemplateOutlet="field; context: { key: checkbox, locked: false }"></ng-container>
+          </div>
+        } @else if (!isInlineCheckbox(item.key)) {
+          <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
+        }
       }
     </div>
   </app-step-card>
