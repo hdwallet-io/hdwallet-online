@@ -1,4 +1,4 @@
-/* An inset box under the field it fills */
+/* An inset tray under the field it fills */
 :host {
   display: block;
 }
@@ -8,8 +8,10 @@
   flex-direction: column;
   gap: 10px;
   padding: 10px 12px 12px;
-  border: 1px dashed var(--hd-border);
+  border: 1px solid var(--hd-border-subtle);
   border-radius: var(--hd-radius-field);
+  /* The background of the card it sits in; the border sets it apart */
+  background-color: var(--hd-surface);
 }
 
 .generator-head {
@@ -19,8 +21,12 @@
 }
 
 .generator-title {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-family: var(--hd-font-heading);
+  font-size: 13px;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--hd-text);
 }
 

@@ -23,6 +23,30 @@ import { DumpsState, languageOptions } from '../dumps.options';
 
 export type GeneratorKind = 'entropy' | 'mnemonic' | 'seed' | 'passphrase';
 
+/** The panel's last choices, kept in this browser so it reopens where it was left. */
+const CHOICES_KEY: string = 'generator-choices';
+
+interface Choices {
+  strength?: number;
+  from?: 'words' | 'entropy';
+  words?: number;
+  language?: string;
+  mnemonicType?: string;
+  length?: string;
+  upperCase?: boolean;
+  lowerCase?: boolean;
+  numbers?: boolean;
+  symbols?: boolean;
+}
+
+function readChoices(): Choices {
+  try {
+    return JSON.parse(localStorage.getItem(CHOICES_KEY) ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
+}
+
 const titled = (value: string): ComboboxInterface => ({ name: toTitleCase(value), value });
 const numbered = (value: number): ComboboxInterface => ({ name: String(value), value });
 
@@ -71,23 +95,61 @@ export class GeneratorComponent {
   readonly isElectrumV2 = computed<boolean>(() => this.client() === 'Electrum-V2');
   /** Read through a computed so typing elsewhere in the form does not reset the panel. */
   private readonly formLanguage = computed<string>(() => this.state().language ?? 'english');
-  readonly title = computed<string>(() => `Generate ${toTitleCase(this.kind())}`);
+  /** The panel title, "Entropy", shown with the client beside it. */
+  readonly title = computed<string>(() => toTitleCase(this.kind()));
 
   private readonly entropyClass = computed(() => this.find(() => ENTROPIES.getEntropyClass(this.client())));
   private readonly mnemonicClass = computed(() => this.find(() => MNEMONICS.getMnemonicClass(this.client())));
+
+  private readonly choices: Choices = readChoices();
 
   constructor(
     private terminalService: TerminalService,
     private groupBoxService: GroupBoxService
   ) {
-    // Start from the first strength and word count the client offers, and keep the language valid
+    const choices = this.choices;
+    this.from.setValue(choices.from ?? 'words');
+    this.mnemonicType.setValue(choices.mnemonicType ?? 'standard');
+    this.length.setValue(choices.length ?? '12');
+    this.upperCase.setValue(choices.upperCase ?? true);
+    this.lowerCase.setValue(choices.lowerCase ?? true);
+    this.numbers.setValue(choices.numbers ?? true);
+    this.symbols.setValue(choices.symbols ?? false);
+
+    // Use the last strength, word count and language while the client offers them, else its first ones
     effect(() => {
-      this.strength.setValue(this.strengths()[0]?.value ?? null);
-      this.words.setValue(this.wordsList()[0]?.value ?? null);
-      const languages = this.languages().map((item: ComboboxInterface) => item.value);
-      const wanted = this.formLanguage();
-      this.language.setValue(languages.includes(wanted) ? wanted : languages.includes('english') ? 'english' : languages[0] ?? 'english');
+      const pick = <T>(options: ComboboxInterface[], ...wanted: (T | undefined)[]): T | null => {
+        const values = options.map((item: ComboboxInterface) => item.value);
+        return (wanted.find((value) => value !== undefined && values.includes(value)) ?? values[0] ?? null) as T | null;
+      };
+      this.strength.setValue(pick<number>(this.strengths(), choices.strength));
+      this.words.setValue(pick<number>(this.wordsList(), choices.words));
+      this.language.setValue(pick<string>(this.languages(), choices.language, this.formLanguage(), 'english') ?? 'english');
     });
+  }
+
+  /** Remembers the panel's choices for the next time it opens. */
+  private saveChoices(): void {
+    const choices: Choices = {
+      ...this.choices,
+      from: this.from.value,
+      mnemonicType: this.mnemonicType.value,
+      length: this.length.value,
+      upperCase: this.upperCase.value,
+      lowerCase: this.lowerCase.value,
+      numbers: this.numbers.value,
+      symbols: this.symbols.value
+    };
+    // Strength, words and language only mean something for the panel that shows them
+    if (this.kind() === 'entropy' && this.strength.value !== null) choices.strength = this.strength.value;
+    if (this.kind() === 'mnemonic') {
+      if (this.words.value !== null) choices.words = this.words.value;
+      choices.language = this.language.value;
+    }
+    Object.assign(this.choices, choices);
+    try {
+      localStorage.setItem(CHOICES_KEY, JSON.stringify(choices));
+    } catch { /* storage may be blocked; the choices then last for this panel only */ }
   }
 
   /** Seeds of BIP39, Electrum-V2 and the Ledger Cardano types take a passphrase. */
@@ -101,6 +163,7 @@ export class GeneratorComponent {
     try {
       const value = this.make();
       if (value === null) return;
+      this.saveChoices();
       this.groupBoxService.update(null, null);
       this.generated.emit(value);
     } catch (error) {

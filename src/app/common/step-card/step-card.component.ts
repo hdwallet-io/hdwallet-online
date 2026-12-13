@@ -10,7 +10,7 @@ import { Component, input } from '@angular/core';
     <section class="step-card" [class.warning]="status() === 'warning'" [class.error]="status() === 'error'">
       <header class="step-card-header">
         <span class="step-card-number">{{ step() }}</span>
-        <h2 class="step-card-title">{{ title() }}</h2>
+        <h2 class="step-card-title">{{ heading() }}</h2>
         @if (subtitle()) {
           <span class="step-card-subtitle">{{ subtitle() }}</span>
         }
@@ -53,8 +53,12 @@ import { Component, input } from '@angular/core';
       font-weight: 700;
     }
     .step-card-title {
+      font-family: var(--hd-font-heading);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 400;
+      font-synthesis: none;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       white-space: nowrap;
     }
     .step-card-subtitle {
@@ -68,7 +72,8 @@ import { Component, input } from '@angular/core';
 })
 export class StepCardComponent {
   step = input.required<number>();
-  title = input.required<string>();
+  // Not called title: an input of that name stays on the element as an HTML title, a browser tooltip over the whole card
+  heading = input.required<string>();
   subtitle = input<string>();
   status = input<'warning' | 'error' | null>(null);
 }

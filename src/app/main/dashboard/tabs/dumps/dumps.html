@@ -1,4 +1,5 @@
-<form class="flex flex-col gap-3 px-4 pt-1 pb-4" [formGroup]="form" (ngSubmit)="generate('generate')">
+<!-- @container: the layout follows the form width (the divider can narrow it), not the window -->
+<form class="@container flex flex-col gap-3 px-4 pt-1 pb-4" [formGroup]="form" (ngSubmit)="generate('generate')">
 
   <!-- One field, rendered from its definition in dumps.fields.ts -->
   <ng-template #field let-key="key" let-locked="locked" let-input="input">
@@ -26,7 +27,7 @@
             @if (canGenerate(key)) {
               <!-- Opens the generator panel under this field -->
               <button type="button" class="input-action" [class.active]="openGenerator() === key"
-                      [attr.aria-expanded]="openGenerator() === key" [title]="'Generate a new ' + labelOf(key).toLowerCase()"
+                      [attr.aria-expanded]="openGenerator() === key" [attr.aria-label]="'Generate a new ' + labelOf(key).toLowerCase()"
                       (click)="toggleGenerator(key)">Generate</button>
             }
           </div>
@@ -36,8 +37,8 @@
   </ng-template>
 
   <!-- 1. Scope: what to derive -->
-  <app-step-card [step]="1" title="Scope" subtitle="Curve, cryptocurrency, network, HD and source" [status]="cardStatus('scope')">
-    <div class="grid grid-cols-3 max-xl:grid-cols-2 gap-2.5">
+  <app-step-card [step]="1" heading="Scope" subtitle="Cryptocurrency" [status]="cardStatus('scope')">
+    <div class="grid grid-cols-3 @max-[30rem]:grid-cols-2 gap-2.5">
       @for (key of scopeKeys; track key) {
         <ng-container *ngTemplateOutlet="field; context: { key, locked: false }"></ng-container>
       }
@@ -45,16 +46,9 @@
   </app-step-card>
 
   <!-- 2. Source: the fields of the selected source (dumps.sources.ts) -->
-  <app-step-card [step]="2" title="Source" [subtitle]="sourceLabel()" [status]="cardStatus('source')">
-    <!-- Options (dropdowns, checkboxes) share rows first, in as many columns as leave no row half empty; keys and phrases then take a row each -->
-    @if (sourceOptions().length) {
-      <div [class]="gridFor(sourceOptions().length)">
-        @for (item of sourceOptions(); track item.key) {
-          <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
-        }
-      </div>
-    }
-    <div class="flex flex-col gap-2.5" [class.mt-2.5]="sourceOptions().length">
+  <app-step-card [step]="2" heading="Source" [subtitle]="sourceLabel()" [status]="cardStatus('source')">
+    <!-- Keys and phrases take a row each; the options (dropdowns, checkboxes) then share rows below them, in as many columns as leave no row half empty -->
+    <div class="flex flex-col gap-2.5">
       @for (item of sourceInputs(); track item.key) {
         @if (inlineCheckboxOf(item.key); as checkbox) {
           <!-- A key and its option on one row: XPrivate Key | Strict, WIF | BIP38 -->
@@ -71,17 +65,45 @@
         }
       }
     </div>
-  </app-step-card>
-
-  <!-- 3. Derivation: which paths to walk -->
-  <app-step-card [step]="3" title="Derivation" [subtitle]="derivable() ? state().derivation : ''" [status]="cardStatus('derivation')">
-    @if (diagram(); as diagram) {
-      <div header class="flex items-center gap-2 min-w-0">
-        <span class="path-count">{{ diagram.count }} {{ diagram.count === 1 ? 'path' : 'paths' }}</span>
-        <span class="path-text mono" [title]="diagram.path">{{ diagram.path }}</span>
+    @if (sourceOptions().length) {
+      <div [class]="gridFor(sourceOptions().length)" [class.mt-2.5]="sourceInputs().length">
+        @for (item of sourceOptions(); track item.key) {
+          <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
+        }
       </div>
     }
+  </app-step-card>
+
+  <!-- The derivation path, between the source it starts from and the derivation that walks it -->
+  @if (diagram(); as diagram) {
+    <div class="path path-bridge" aria-label="Derivation path">
+      <div class="path-node">
+        <span class="path-chip root">m</span>
+        <span class="path-label">root</span>
+      </div>
+      @for (segment of diagram.segments; track $index) {
+        <span class="path-link"></span>
+        <div class="path-node">
+          <button type="button" class="path-chip" [class.range]="segment.isRange" [class.fixed]="!segment.field"
+                  [class.focused]="segment.field && segment.field === focusedField()"
+                  [disabled]="!segment.field" [attr.aria-label]="segmentTitle(segment)"
+                  (click)="segment.field && focusField(segment.field)">
+            {{ segment.value }}{{ segment.hardened ? "'" : '' }}
+            @if (segment.hardened) {
+              <svg class="path-lock" viewBox="0 0 24 24" aria-label="hardened"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            }
+          </button>
+          <span class="path-label">{{ segment.label }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- 3. Derivation: which paths to walk -->
+  <app-step-card [step]="3" heading="Derivation" [subtitle]="derivable() ? state().derivation : ''" [status]="cardStatus('derivation')">
     @if (derivable()) {
+      <!-- A single derivation has nothing to pick; the subtitle names it -->
+      @if (allowedDerivations().length > 1) {
       <div class="flex flex-wrap gap-0.5" role="tablist">
         <!-- Only the derivations the HD standard supports -->
         @for (derivation of allowedDerivations(); track derivation) {
@@ -90,33 +112,11 @@
                   (click)="selectDerivation(derivation)">{{ derivation }}</button>
         }
       </div>
-
-      @if (diagram(); as diagram) {
-        <div class="path" aria-label="Derivation path">
-          <div class="path-node">
-            <span class="path-chip root">m</span>
-            <span class="path-label">root</span>
-          </div>
-          @for (segment of diagram.segments; track $index) {
-            <span class="path-link"></span>
-            <div class="path-node">
-              <button type="button" class="path-chip" [class.range]="segment.isRange" [class.fixed]="!segment.field"
-                      [class.focused]="segment.field && segment.field === focusedField()"
-                      [disabled]="!segment.field" [title]="segmentTitle(segment)"
-                      (click)="segment.field && focusField(segment.field)">
-                {{ segment.value }}{{ segment.hardened ? "'" : '' }}
-                @if (segment.hardened) {
-                  <svg class="path-lock" viewBox="0 0 24 24" aria-label="hardened"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                }
-              </button>
-              <span class="path-label">{{ segment.label }}</span>
-            </div>
-          }
-        </div>
       }
 
+
       <!-- Custom: the path with its preset beside it; the others: indexes side by side -->
-      <div [class]="state().derivation === 'Custom' ? 'grid grid-cols-[minmax(0,1fr)_180px] max-sm:grid-cols-1 gap-2.5' : gridFor(derivationFields().length)">
+      <div [class]="state().derivation === 'Custom' ? 'grid grid-cols-[minmax(0,1fr)_180px] @max-md:grid-cols-1 gap-2.5' : gridFor(derivationFields().length)">
         @for (item of derivationFields(); track item.key) {
           <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.key === 'path' && !!state().customClient, input: item.input }"></ng-container>
         }
@@ -124,7 +124,7 @@
 
       <p class="hint">
         <svg class="hint-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        hardened · click a level to edit it · ranges like <span class="mono">0-10</span> walk every index in between
+        hardened · ranges like <span class="mono">0-10</span> walk every index in between
       </p>
     } @else {
       <p class="hint">{{ sourceLabel() }} is a single key without children, so it is dumped as it is.</p>
@@ -132,10 +132,15 @@
   </app-step-card>
 
   <!-- 4. Output: format and actions -->
-  <app-step-card [step]="4" title="Output" subtitle="Format, fields and actions" [status]="cardStatus('output')">
+  <app-step-card [step]="4" heading="Output" subtitle="Format" [status]="cardStatus('output')">
     <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-2.5">
       <ng-container *ngTemplateOutlet="field; context: { key: 'format', locked: !derivable() }"></ng-container>
-      <ng-container *ngTemplateOutlet="field; context: { key: state().format === 'csv' ? 'include' : 'exclude', locked: false }"></ng-container>
+      <!-- A separate input per format: one input switched between the two fields kept showing and editing Exclude -->
+      @if (state().format === 'csv') {
+        <ng-container *ngTemplateOutlet="field; context: { key: 'include', locked: false }"></ng-container>
+      } @else {
+        <ng-container *ngTemplateOutlet="field; context: { key: 'exclude', locked: false }"></ng-container>
+      }
     </div>
     <fieldset class="flex justify-end gap-2.5" [disabled]="isLoading()">
       <button type="submit" class="custom-button-success">Generate</button>

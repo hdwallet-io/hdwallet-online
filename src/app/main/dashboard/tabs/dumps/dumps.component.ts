@@ -291,11 +291,11 @@ export class DumpsComponent implements OnInit {
 
   /**
    * Columns for a row of short fields, chosen so the last row is not left half empty:
-   * 2 and 4 fields in two columns, 3, 5 and 6 in three. Narrow screens always use two.
+   * 2 and 4 fields in two columns, 3, 5 and 6 in three. A narrow form (inside width under 480px) always uses two.
    */
   gridFor(count: number): string {
     return count === 3 || count >= 5
-      ? 'grid grid-cols-3 max-xl:grid-cols-2 gap-2.5'
+      ? 'grid grid-cols-3 @max-[30rem]:grid-cols-2 gap-2.5'
       : 'grid grid-cols-2 gap-2.5';
   }
 

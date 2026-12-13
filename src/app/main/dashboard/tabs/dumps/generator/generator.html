@@ -1,8 +1,9 @@
-<div class="generator" role="group" [attr.aria-label]="title()">
+<div class="generator" role="group" [attr.aria-label]="'Generate ' + title().toLowerCase()">
   <div class="generator-head">
     <span class="generator-title">{{ title() }}</span>
-    <span class="generator-client">{{ client() }}</span>
-    <button type="button" class="generator-close" aria-label="Close" title="Close" (click)="closed.emit()">
+    <!-- A passphrase is random characters, whatever the client -->
+    <span class="generator-client">{{ kind() === 'passphrase' ? 'Random' : client() }}</span>
+    <button type="button" class="generator-close" aria-label="Close" (click)="closed.emit()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>

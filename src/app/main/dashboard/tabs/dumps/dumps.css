@@ -33,18 +33,6 @@ fieldset[disabled] .tab-item {
 
 /* Path diagram: m → 44' → 0' → 0' → 0 → 0-10 */
 
-.path-text {
-  max-width: 260px;
-  padding: 3px 8px;
-  border-radius: var(--hd-radius-chip);
-  background-color: var(--hd-field);
-  color: var(--hd-muted);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .path {
   display: flex;
   flex-wrap: wrap;
@@ -52,6 +40,12 @@ fieldset[disabled] .tab-item {
   row-gap: 8px;
   font-family: var(--hd-font-mono);
   font-size: 13px;
+}
+
+/* Between the Source and Derivation cards, centred */
+.path-bridge {
+  justify-content: center;
+  padding-block: 6px;
 }
 
 .path-node {
@@ -92,12 +86,6 @@ button.path-chip:hover,
 .path-chip.fixed:hover {
   border-color: var(--hd-border);
   box-shadow: none;
-}
-
-.path-count {
-  font-size: 11px;
-  color: var(--hd-faint);
-  white-space: nowrap;
 }
 
 .path-chip.root {
@@ -201,12 +189,13 @@ button.path-chip:hover,
   text-transform: uppercase;
   letter-spacing: .04em;
   color: var(--hd-accent);
-  background-color: var(--hd-accent-soft);
+  /* Text only, so it reads as part of the field; a faint tint only on hover and while pressed */
+  background-color: transparent;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .input-action:hover,
-.input-action.active {
-  color: var(--hd-on-accent);
-  background-color: var(--hd-accent);
+.input-action:active {
+  background-color: var(--hd-accent-soft);
 }
