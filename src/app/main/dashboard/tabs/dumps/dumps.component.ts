@@ -215,6 +215,14 @@ export class DumpsComponent implements OnInit {
     return override ?? FIELDS[key].input;
   }
 
+  /** A short example of what the field takes; a BIP38-encrypted WIF starts with 6P. */
+  placeholderOf(key: FieldKey): string {
+    if (key === 'wif' && this.state().bip38) return 'e.g. 6PYNKZ1EAgYgmQfm…';
+    // The BIP38 passphrase is the key's password, so it is not optional
+    if (key === 'passphrase' && this.state().from === 'wif') return '';
+    return FIELDS[key].placeholder ?? '';
+  }
+
   labelOf(key: FieldKey): string {
     if (key === 'wif' && this.state().bip38) return 'Encrypted WIF (BIP38)';
     if (key === 'passphrase' && this.state().from === 'wif') return 'BIP38 Passphrase';

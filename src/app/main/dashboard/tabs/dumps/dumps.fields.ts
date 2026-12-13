@@ -68,23 +68,23 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
 
   client: { label: 'Client', input: 'select', param: 'client', initial: 'BIP39', validators: [required] },
   entropy: {
-    label: 'Entropy', input: 'text', param: 'entropy', initial: null, secret: true, sensitive: true,
+    label: 'Entropy', input: 'text', param: 'entropy', initial: null, secret: true, placeholder: 'e.g. 7f7f7f7f7f7f7f7f…', sensitive: true,
     validators: [required, Validators.pattern(HEX), Validators.minLength(32), Validators.maxLength(66)]
   },
-  mnemonic: { label: 'Mnemonic', input: 'text', param: 'mnemonic', initial: null, secret: true, sensitive: true, validators: [required] },
+  mnemonic: { label: 'Mnemonic', input: 'text', param: 'mnemonic', initial: null, secret: true, placeholder: 'e.g. abandon ability able about …', sensitive: true, validators: [required] },
   mnemonicType: { label: 'Mnemonic Type', input: 'select', param: 'mnemonic-type', initial: 'standard', validators: [required] },
   language: { label: 'Language', input: 'select', param: 'language', initial: 'english', validators: [required] },
-  seed: { label: 'Seed', input: 'text', param: 'seed', initial: null, secret: true, sensitive: true, validators: [required] },
-  xprivateKey: { label: 'XPrivate Key', input: 'text', param: 'xprivate-key', initial: null, secret: true, sensitive: true, validators: [required] },
-  xpublicKey: { label: 'XPublic Key', input: 'text', param: 'xpublic-key', initial: null, secret: true, validators: [required] },
+  seed: { label: 'Seed', input: 'text', param: 'seed', initial: null, secret: true, placeholder: 'e.g. 5eb00bbddcf06908…', sensitive: true, validators: [required] },
+  xprivateKey: { label: 'XPrivate Key', input: 'text', param: 'xprivate-key', initial: null, secret: true, placeholder: 'e.g. xprv9s21ZrQH143K…', sensitive: true, validators: [required] },
+  xpublicKey: { label: 'XPublic Key', input: 'text', param: 'xpublic-key', initial: null, secret: true, placeholder: 'e.g. xpub661MyMwAqRbc…', validators: [required] },
   strict: { label: 'Strict', input: 'checkbox', param: 'strict', initial: true },
-  privateKey: { label: 'Private Key', input: 'text', param: 'private-key', initial: null, secret: true, sensitive: true, validators: hex },
-  publicKey: { label: 'Public Key', input: 'text', param: 'public-key', initial: null, secret: true, validators: hex },
-  wif: { label: 'Wallet Import Format', input: 'text', param: 'wif', initial: null, secret: true, sensitive: true, validators: [required] },
+  privateKey: { label: 'Private Key', input: 'text', param: 'private-key', initial: null, secret: true, placeholder: 'e.g. e8f32e723decf405…', sensitive: true, validators: hex },
+  publicKey: { label: 'Public Key', input: 'text', param: 'public-key', initial: null, secret: true, placeholder: 'e.g. 0339a36013301597…', validators: hex },
+  wif: { label: 'Wallet Import Format', input: 'text', param: 'wif', initial: null, secret: true, placeholder: 'e.g. KwDiBf89QgGbjEhK…', sensitive: true, validators: [required] },
   bip38: { label: 'BIP38', input: 'checkbox', param: 'bip38', initial: false },
-  spendPrivateKey: { label: 'Spend Private Key', input: 'text', param: 'spend-private-key', initial: null, secret: true, sensitive: true, validators: hex },
-  viewPrivateKey: { label: 'View Private Key', input: 'text', param: 'view-private-key', initial: null, secret: true, sensitive: true, validators: hex },
-  spendPublicKey: { label: 'Spend Public Key', input: 'text', param: 'spend-public-key', initial: null, secret: true, validators: hex },
+  spendPrivateKey: { label: 'Spend Private Key', input: 'text', param: 'spend-private-key', initial: null, secret: true, placeholder: 'e.g. 0e7e1d1c2b0bd37a…', sensitive: true, validators: hex },
+  viewPrivateKey: { label: 'View Private Key', input: 'text', param: 'view-private-key', initial: null, secret: true, placeholder: 'e.g. 7a6a1f0d8c1e2b43…', sensitive: true, validators: hex },
+  spendPublicKey: { label: 'Spend Public Key', input: 'text', param: 'spend-public-key', initial: null, secret: true, placeholder: 'e.g. 3fb2c6d4a9e15b70…', validators: hex },
   paymentID: {
     label: 'Payment ID', input: 'text', param: 'payment-id', initial: null, secret: true, placeholder: 'Optional',
     validators: [Validators.pattern(HEX), Validators.minLength(16), Validators.maxLength(16)]
@@ -96,7 +96,7 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
   cardanoType: { label: 'Cardano Type', input: 'select', param: 'cardano-type', initial: 'shelley-icarus', validators: [required] },
   addressType: { label: 'Address Type', input: 'select', param: 'address-type', initial: 'payment', validators: [required] },
   bounceable: { label: 'Bounceable', input: 'checkbox', param: 'bounceable', initial: false },
-  stakingPublicKey: { label: 'Staking Public Key', input: 'text', param: 'staking-public-key', initial: null, secret: true, validators: [required] },
+  stakingPublicKey: { label: 'Staking Public Key', input: 'text', param: 'staking-public-key', initial: null, secret: true, placeholder: 'e.g. ca2c2d4e8f9a1b3c…', validators: [required] },
 
   derivation: { label: 'Derivation', input: 'select', param: 'derivation', initial: 'BIP44', validators: [required] },
   path: {

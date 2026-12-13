@@ -22,7 +22,7 @@
           <label class="uppercase">{{ labelOf(key) }}</label>
           <div class="input-wrap">
             <input type="text" class="custom-input" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [formControlName]="key"
-                   [placeholder]="def(key).placeholder ?? ''" autocomplete="off" spellcheck="false">
+                   [placeholder]="placeholderOf(key)" autocomplete="off" spellcheck="false">
             @if (canGenerate(key)) {
               <!-- Opens the generator panel under this field -->
               <button type="button" class="input-action" [class.active]="openGenerator() === key"

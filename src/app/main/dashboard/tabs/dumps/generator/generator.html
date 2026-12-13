@@ -36,7 +36,7 @@
         @if (from.value === 'entropy') {
           <fieldset class="field grow">
             <label class="uppercase">Entropy</label>
-            <input type="text" class="custom-input mono" [formControl]="entropy" autocomplete="off" spellcheck="false">
+            <input type="text" class="custom-input mono" placeholder="e.g. 7f7f7f7f7f7f7f7f…" [formControl]="entropy" autocomplete="off" spellcheck="false">
           </fieldset>
         }
       }
@@ -49,7 +49,7 @@
         }
         <fieldset class="field grow">
           <label class="uppercase">Mnemonic</label>
-          <input type="text" class="custom-input mono" [formControl]="mnemonic" autocomplete="off" spellcheck="false">
+          <input type="text" class="custom-input mono" placeholder="e.g. abandon ability able about …" [formControl]="mnemonic" autocomplete="off" spellcheck="false">
         </fieldset>
         @if (hasSeedPassphrase()) {
           <fieldset class="field grow">
