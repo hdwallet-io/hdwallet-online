@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
 import {
-  copyToClipboard, escapeHTML, syntaxCSVHighlight, syntaxJSONHighlight, toBoolean, toLowerCase
+  copyToClipboard, escapeHTML, syntaxCSVHighlight, stringifyJSON, syntaxJSONHighlight, toBoolean, toLowerCase
 } from '../../../utils';
 import { StorageService } from '../../services/storage/storage.service';
 import { TerminalMessage, TerminalService } from '../../services/terminal/terminal.service';
@@ -16,6 +16,47 @@ interface OutputEntry {
   kind: 'json' | 'csv' | 'warning' | 'error';
   html: string;
   text: string;
+  /** The result as labelled rows, for the card view. */
+  rows?: CardRow[];
+}
+
+interface CardRow {
+  label: string;
+  value: string;
+  tone: 'address' | 'secret' | 'plain';
+}
+
+/** Words written in capitals in row labels. */
+const ACRONYMS: Record<string, string> = { wif: 'WIF', xprivate: 'XPrivate', xpublic: 'XPublic', id: 'ID', bip38: 'BIP38' };
+/** Fields that can spend funds, shown in the warning color. */
+const SECRET_KEYS: string[] = ['wif', 'private-key', 'xprivate-key', 'spend-private-key', 'view-private-key', 'seed', 'mnemonic', 'entropy', 'passphrase'];
+
+/** "public-key" → "Public key", "xprivate-key" → "XPrivate key". */
+function labelOf(key: string): string {
+  return key.split('-').map((word: string, index: number) =>
+    ACRONYMS[word] ?? (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word)
+  ).join(' ');
+}
+
+/** One row per field; nested fields are flattened: at.path → "Path", addresses.p2pkh → "P2PKH address". */
+function toRows(result: Record<string, any>, parent: string | null = null): CardRow[] {
+  const rows: CardRow[] = [];
+  for (const [key, value] of Object.entries(result ?? {})) {
+    if (value === null || value === undefined || value === '') continue;
+    if (typeof value === 'object' && !Array.isArray(value)) {
+      rows.push(...toRows(value, key));
+      continue;
+    }
+    // CSV columns come as "at:path" or "addresses:p2pkh"
+    const [group, name] = key.includes(':') ? key.split(':') : [parent, key];
+    // Levels of the path ("at") are indexes, not the address itself
+    const label = group === 'addresses' ? `${name.toUpperCase()} address`
+      : group === 'at' && name === 'address' ? 'Address index' : labelOf(name);
+    const tone = group === 'at' ? 'plain'
+      : group === 'addresses' || /address/.test(name) ? 'address' : SECRET_KEYS.includes(name) ? 'secret' : 'plain';
+    rows.push({ label, value: Array.isArray(value) ? value.join(', ') : String(value), tone });
+  }
+  return rows;
 }
 
 /** Oldest entries are dropped beyond this, so a long run cannot freeze the page. */
@@ -34,6 +75,11 @@ export class TerminalComponent implements AfterViewInit {
 
   @ViewChild('scroller') scroller?: ElementRef<HTMLElement>;
 
+  /** Results as cards of labelled rows, chosen in Settings. */
+  readonly isCards = computed<boolean>(() => this.settingsService.outputView() === 'cards');
+  /** The "$" prompt belongs to the Mainnet terminal look only. */
+  readonly isMainnet = computed<boolean>(() => this.settingsService.activeTheme() === 'mainnet');
+
   readonly entries = signal<OutputEntry[]>([]);
   /** Stays true while the reader is at the bottom; scrolling up pauses auto-scroll. */
   readonly following = signal<boolean>(true);
@@ -46,18 +92,6 @@ export class TerminalComponent implements AfterViewInit {
   readonly results = computed<OutputEntry[]>(() =>
     this.entries().filter((entry: OutputEntry) => entry.kind === 'json' || entry.kind === 'csv')
   );
-
-  /** Header line: "Generating 4 of 11 · BIP44 · Bitcoin", "11 results · BIP44 · Bitcoin" or a hint. */
-  readonly status = computed<string>(() => {
-    const run = this.terminalService.run();
-    if (!run) return 'Generated keys and addresses appear here';
-    const noun = (count: number): string => `${count} ${count === 1 ? 'result' : 'results'}`;
-    if (!this.terminalService.stopDerivation()) {
-      return run.total ? `Generating ${run.done} of ${run.total} · ${run.label}` : `Generating ${noun(run.done)} · ${run.label}`;
-    }
-    if (run.total && run.done < run.total) return `Stopped at ${run.done} of ${run.total} · ${run.label}`;
-    return `${noun(run.done)} · ${run.label}`;
-  });
 
   /** Fraction done, for the progress bar while a run with a known total is going. */
   readonly progress = computed<number | null>(() => {
@@ -110,11 +144,11 @@ export class TerminalComponent implements AfterViewInit {
   private toEntry(message: TerminalMessage): OutputEntry {
     const id = this.nextId++;
     if ('json' in message) {
-      return { id, kind: 'json', html: syntaxJSONHighlight(message.json), text: JSON.stringify(message.json, null, 2) };
+      return { id, kind: 'json', html: syntaxJSONHighlight(message.json), text: stringifyJSON(message.json), rows: toRows(message.json) };
     }
     if ('csv' in message) {
       const cells = Object.values(message.csv).map((cell) => typeof cell === 'object' ? JSON.stringify(cell) : String(cell));
-      return { id, kind: 'csv', html: syntaxCSVHighlight(message.csv), text: cells.join(',') };
+      return { id, kind: 'csv', html: syntaxCSVHighlight(message.csv), text: cells.join(','), rows: toRows(message.csv) };
     }
     const kind = 'warning' in message ? 'warning' : 'error';
     const text = 'warning' in message ? message.warning : message.error;

@@ -62,12 +62,30 @@ export function escapeHTML(value: unknown): string {
 }
 
 /**
+ * Pretty-prints JSON with 2-space indents, but lists the items of an array of plain numbers (path
+ * indexes) on one line inside the brackets:
+ *   "indexes": [
+ *     2147483648, 1, 3
+ *   ]
+ * Only arrays spread over lines are joined, and JSON strings never hold a raw line break, so text
+ * inside strings is left alone.
+ */
+export function stringifyJSON(data: any): string {
+  const json: string = JSON.stringify(data, undefined, 2) ?? 'null';
+  return json.replace(
+    /\[\n( *)(-?\d+(?:\.\d+)?(?:,\n *-?\d+(?:\.\d+)?)*)\n( *)\]/g,
+    (_: string, indent: string, items: string, closing: string): string =>
+      `[\n${indent}${items.split(',').map((item: string) => item.trim()).join(', ')}\n${closing}]`
+  );
+}
+
+/**
  * Colors JSON for the output pane with token classes (`tok-key`, `tok-string`,
  * `tok-literal`, `tok-punct`) styled from the theme. Every token is escaped as
  * it is wrapped, and only whitespace is left between tokens.
  */
 export function syntaxJSONHighlight(data: any): string {
-  const json: string = JSON.stringify(data, undefined, 2) ?? 'null';
+  const json: string = stringifyJSON(data);
   return json.replace(
     /("(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[{}[\],:]/g,
     (match: string, quoted?: string, colon?: string): string => {
@@ -175,7 +193,7 @@ export function getDateTimeStamp(): string {
 }
 
 export function saveAsJSON(data: DictionaryInterface[], name: string): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const blob = new Blob([stringifyJSON(data)], { type: 'application/json' });
   const url: string = window.URL.createObjectURL(blob);
   const a: HTMLAnchorElement = document.createElement('a');
   a.href = url;

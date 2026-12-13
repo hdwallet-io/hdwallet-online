@@ -1,9 +1,7 @@
 <div class="relative flex flex-col h-screen">
   <div class="flex-none flex items-center justify-between gap-3 h-16 px-5 border-b border-line-subtle">
     <div class="flex items-center gap-2.5 min-w-0">
-      <span class="status-dot" [class.running]="!terminalService.stopDerivation()"></span>
-      <span class="text-[13px] font-semibold">Output</span>
-      <span class="text-xs text-muted truncate">{{ status() }}</span>
+      <span class="pane-title">Output</span>
     </div>
     <fieldset class="w-auto flex-none" [disabled]="!toBoolean(storageService.getStorage('disclaimer'))">
       <div class="flex gap-2">
@@ -11,7 +9,7 @@
           <button type="button" class="custom-button pane-button" (click)="terminalService.stopDerivation.set(true)">Stop</button>
         </fieldset>
         <fieldset class="w-auto" [disabled]="!results().length">
-          <button type="button" class="custom-button pane-button" (click)="copyAll()">{{ copiedId() === 'all' ? 'Copied' : 'Copy all' }}</button>
+          <button type="button" class="custom-button pane-button" aria-label="Copy all results" (click)="copyAll()">{{ copiedId() === 'all' ? 'Copied' : 'Copy' }}</button>
         </fieldset>
         <button type="button" class="custom-button pane-button" (click)="clear()">Clear</button>
         <button type="button" class="custom-button pane-button terminal-close sm:hidden" aria-label="Close output" (click)="terminalService.showTerminal.set(false)">
@@ -25,16 +23,30 @@
     <div class="progress"><div class="progress-bar" [style.width.%]="progress()! * 100"></div></div>
   }
 
-  <div #scroller id="pre-terminal" class="flex-1 overflow-auto px-5 py-4" (scroll)="onScroll()">
+  <div #scroller id="pre-terminal" class="flex-1 overflow-auto px-5 py-4" [class.cards-view]="isCards()" (scroll)="onScroll()">
     @for (entry of entries(); track entry.id) {
       <div class="entry" [class]="entry.kind">
-        <pre [innerHTML]="entry.html"></pre>
+        @if (isCards() && entry.rows) {
+          <!-- Card view: one labelled row per field -->
+          <dl class="result-card">
+            @for (row of entry.rows; track $index) {
+              <dt>{{ row.label }}</dt>
+              <dd [class]="row.tone">{{ row.value }}</dd>
+            }
+          </dl>
+        } @else {
+          <pre [innerHTML]="entry.html"></pre>
+        }
         @if (entry.kind === 'json' || entry.kind === 'csv') {
           <button type="button" class="entry-copy" (click)="copy(entry)">{{ copiedId() === entry.id ? 'Copied' : 'Copy' }}</button>
         }
       </div>
     } @empty {
       <pre class="placeholder" [innerHTML]="placeholder"></pre>
+    }
+    <!-- Mainnet only: a shell prompt waiting for the next command -->
+    @if (isMainnet()) {
+      <div class="prompt" aria-hidden="true"><span class="prompt-sign">$</span><span class="prompt-cursor"></span></div>
     }
   </div>
 
