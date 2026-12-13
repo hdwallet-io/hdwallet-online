@@ -22,7 +22,7 @@ Try it live at https://hdwallet.online.
 ## Privacy and security
 
 - Keys are generated in your browser. There is no back end.
-- Output is not saved unless you turn on **Remember output** in Settings, which keeps it in this browser's local storage. **Reset this device** in Settings removes everything the app stored.
+- Output is not saved unless you turn on **Remember** under Output in Settings, which keeps it in this browser's local storage. **Reset this device** in Settings removes everything the app stored.
 - **Share** leaves secrets (mnemonics, seeds, private keys, passphrases) out of the link unless you tick them, and warns you when a link contains them.
 - Analytics only ever sees the page path (e.g. `/slip10-secp256k1/BTC`), never the query string that a shared link may carry.
 

@@ -38,32 +38,31 @@
 .yo-footer {
   border-top: 1px solid var(--hd-border-subtle);
   padding: 16px;
+  /* Solid, so the page decoration (Blueprint's grid) does not run behind the text and table */
+  background-color: var(--hd-bg);
+}
+
+/* Mainnet: the band behind the library cards lets the digital rain through; the note and the cards stay solid */
+:host-context([data-theme="mainnet"]) .yo-footer:has(app-libraries) {
+  background-color: transparent;
 }
 
 .yo-footer-os {
   border-left: 3px solid var(--hd-accent);
 }
 
+/* "This project is 100% open-source code" in HDWallet Display, like the card titles */
+.yo-footer-os h2 {
+  font-family: var(--hd-font-heading);
+  font-size: 15px;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 fieldset[disabled] .yo-footer-os {
   border-left-color: var(--hd-border);
-}
-
-.footer-th {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--hd-muted);
-}
-
-.badge {
-  margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  background-color: var(--hd-accent-soft);
-  color: var(--hd-accent);
 }
 
 small {

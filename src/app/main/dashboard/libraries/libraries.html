@@ -1,0 +1,36 @@
+<div class="cards">
+  @for (library of libraries; track library.name) {
+    <article class="card">
+      <div class="card-top">
+        <span class="card-name">
+          <a [href]="library.links[1].href" target="_blank" rel="noopener">{{ library.name }}</a>
+          @if (library.isNew) {
+            <span class="new">New</span>
+          }
+        </span>
+        <span class="card-language">{{ library.language }}</span>
+      </div>
+
+      <div class="chips">
+        <a class="chip" [href]="library.stars.href" target="_blank" rel="noopener" [attr.aria-label]="library.stars.label + ': ' + valueOf(library.stars)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
+          {{ valueOf(library.stars) }}
+        </a>
+        <a class="chip" [href]="library.version.href" target="_blank" rel="noopener" [attr.aria-label]="library.version.label + ': ' + valueOf(library.version)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm4-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+          {{ valueOf(library.version) }}
+        </a>
+        <a class="chip" [href]="library.downloads.href" target="_blank" rel="noopener" [attr.aria-label]="library.downloads.label + ': ' + valueOf(library.downloads)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9l3-3 1.4 1.4L12 15.8 6.6 10.4 8 9l3 3zM5 18h14v2H5z"/></svg>
+          {{ valueOf(library.downloads) }}
+        </a>
+      </div>
+
+      <div class="card-links">
+        @for (link of library.links; track link.label) {
+          <a [href]="link.href" target="_blank" rel="noopener">{{ link.label }}</a>
+        }
+      </div>
+    </article>
+  }
+</div>

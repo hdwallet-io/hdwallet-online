@@ -8,6 +8,7 @@ import { TerminalComponent } from '../terminal/terminal.component';
 import { CustomModalComponent } from '../../common/custom-modal/custom-modal.component';
 import { DonationComponent } from './donation/donation.component';
 import { SettingsComponent } from './settings/settings.component';
+import { LibrariesComponent } from './libraries/libraries.component';
 import { TerminalService } from '../../services/terminal/terminal.service';
 import { ShareComponent } from './share/share.component';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -24,6 +25,7 @@ import { toBoolean } from '../../../utils';
     CustomModalComponent,
     DonationComponent,
     SettingsComponent,
+    LibrariesComponent,
     ShareComponent,
     NgIf,
     NgClass,

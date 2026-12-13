@@ -7,7 +7,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" class="custom-button icon-button" aria-label="Settings" title="Settings" (click)="settings()">
+        <button type="button" class="custom-button icon-button" aria-label="Settings" (click)="settings()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
@@ -31,7 +31,7 @@
                 Sharing the information generated on this page can result in the loss of your assets. Never share your secret recovery mnemonic phrase or HD root key with anyone. Requests for this information, especially on platforms like X, Discord, Telegram, or other platforms, are scams. Avoid copying or sending this data to anyone claiming to offer help, <strong>as it could lead to irreversible loss of your assets</strong>.
               </div>
               <div class="disclaimer-body">
-                Keys are generated in your browser. Output is not saved unless you turn on <strong>Remember output</strong> in Settings, which keeps it in this browser's local storage.
+                Keys are generated in your browser. Output is not saved unless you turn on <strong>Remember</strong> under Output in Settings, which keeps it in this browser's local storage.
               </div>
             </div>
           </div>
@@ -58,57 +58,15 @@
     class="yo-footer flex-none default-font" style="margin-top: 5px">
     <div class="px-3 yo-footer-os">
       <h2 class="native-font">This project is 100% open-source code</h2>
-      <small>Made by <a class="customLink" target="_blank" rel="noopener" href="https://github.com/hdwallet-io">hdwallet-io</a></small>
+      <small>Created by <a class="customLink" target="_blank" rel="noopener" href="https://meherett.com">Meheret</a></small>
     </div>
   </fieldset>
 
   <fieldset *ngIf="!terminalService.showTerminal()"
     [disabled]="!toBoolean(storageService.getStorage('disclaimer'))"
     class="yo-footer flex-none default-font">
-    <div class="overflow-x-auto">
-      <table class="min-w-full">
-        <thead class="border-b border-line-subtle">
-          <tr>
-            <th class="px-2 max-md:px-1 min-w-[135px] pb-2 text-left footer-th ">Library</th>
-            <th class="px-2 max-md:px-1 pb-2 text-left footer-th "><span class="max-md:hidden">Programming </span>Language</th>
-            <th class="px-2 max-md:px-1 pb-2 text-left footer-th "><span class="max-md:hidden">GitHub </span>Stars</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="border-b border-line-subtle">
-            <td class="p-3 max-md:px-1">
-              <a style="width: 100%" class="customLink" target="_blank" href="https://github.com/hdwallet-io/hdwallet.js">
-                hdwallet.js
-              </a>
-              <span class="badge">New</span>
-            </td>
-            <td class="p-3 max-md:px-1">TypeScript <span>/ JavaScript</span></td>
-            <td class="p-3 max-md:px-1">
-              <div style="width: 91px;" class="flex items-center">
-                <a style="width: 100%"  target="_blank" href="https://github.com/hdwallet-io/hdwallet.js">
-                  <img style="width: 100%;" alt="GitHub" src="https://img.shields.io/github/stars/hdwallet-io/hdwallet.js">
-                </a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td class="p-3 max-md:px-1">
-              <a style="width: 100%" class="customLink" target="_blank" href="https://github.com/hdwallet-io/python-hdwallet">
-                python-hdwallet
-              </a>
-            </td>
-            <td class="p-3 max-md:px-1">Python</td>
-            <td class="p-3 max-md:px-1">
-              <div style="width: 100px;" class="flex items-center ">
-                <a style="width: 100%" target="_blank" href="https://github.com/hdwallet-io/python-hdwallet">
-                  <img style="width: 100%;" alt="GitHub" src="https://img.shields.io/github/stars/hdwallet-io/python-hdwallet">
-                </a>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Version, downloads and stars of each library, read live from Shields.io -->
+    <app-libraries class="block mb-3"></app-libraries>
 
     <div class="flex flex-row w-full pt-3 border-t border-line-subtle">
       <div class="flex-auto flex items-center">
