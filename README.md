@@ -84,3 +84,7 @@ If you find this project valuable, you can support by donating to one of the add
     <td>ETH, BNB, POL, USDT, USDC, ...</td>
   </tr>
 </table>
+
+## License
+
+Distributed under the [MIT](https://github.com/hdwallet-io/hdwallet-online/blob/master/LICENSE) license. See `LICENSE` for more information.
