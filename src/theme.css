@@ -61,6 +61,8 @@
   --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
   /* Button labels: HDWallet UI, the uppercase face drawn from the logo's WALLET lettering */
   --hd-font-button: 'HDWallet UI', var(--hd-font-sans);
+  /* Card titles: HDWallet Display, the cut drawn like the logo's WALLET lettering */
+  --hd-font-heading: 'HDWallet Display', var(--hd-font-sans);
 
   /* Logo colors: the shape is fixed, its paint follows the theme */
   --hd-logo-body: #83B9FF;
@@ -144,6 +146,12 @@
   --hd-radius-chip: 3px;
   --hd-font-sans: 'Manrope Variable', Manrope, system-ui, sans-serif;
   --hd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Logo: the blue of the output pane, with a gold card and the navy of the page inside */
+  --hd-logo-body: #7FB2FF;
+  --hd-logo-card: #E0B354;
+  --hd-logo-inside: #0A1424;
+  --hd-logo-text: #7FB2FF;
 }
 
 /* Mainnet: green on black, a terminal */
@@ -181,6 +189,13 @@
   --hd-font-sans: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
   --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
   --hd-font-button: var(--hd-font-mono);
+  --hd-font-heading: var(--hd-font-mono);
+
+  /* Logo: neon green on black, with a deep green card */
+  --hd-logo-body: #39FF88;
+  --hd-logo-card: #1F9E55;
+  --hd-logo-inside: #000000;
+  --hd-logo-text: #39FF88;
 }
 
 /* Blueprint: a technical drawing on a grid */
@@ -213,6 +228,12 @@
   --hd-font-mono: 'Space Mono', ui-monospace, monospace;
   --hd-bg-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   --hd-bg-size: 24px 24px;
+
+  /* Logo: cyan, with a light gray card and the blueprint navy inside */
+  --hd-logo-body: #5CE1E6;
+  --hd-logo-card: #B4C3D6;
+  --hd-logo-inside: #0E2A47;
+  --hd-logo-text: #5CE1E6;
 }
 
 /* Aurora: violet and teal glows */
@@ -246,6 +267,12 @@
   --hd-font-mono: 'Fira Code Variable', 'Fira Code', ui-monospace, monospace;
   --hd-bg-image: radial-gradient(600px 420px at 8% 0%, rgba(139, 92, 246, 0.22), transparent 70%), radial-gradient(620px 460px at 100% 100%, rgba(20, 184, 166, 0.16), transparent 70%);
   --hd-bg-size: auto;
+
+  /* Logo: violet, with a teal card */
+  --hd-logo-body: #8B5CF6;
+  --hd-logo-card: #14B8A6;
+  --hd-logo-inside: #0D0B1A;
+  --hd-logo-text: #8B5CF6;
 }
 
 /* Tailwind utilities (bg-surface, text-muted, border-subtle, rounded-card, font-mono, ...) */
