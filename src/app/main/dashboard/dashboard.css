@@ -18,8 +18,12 @@
   height: 30px;
   padding: 0 14px;
   border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--hd-muted);
   transition: background-color 0.15s ease, color 0.15s ease;
 }

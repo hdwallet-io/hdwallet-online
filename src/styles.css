@@ -13,6 +13,19 @@
 @import "@fontsource-variable/fira-code";
 @import "./theme.css";
 
+/* HDWallet's own faces, drawn from the logo's WALLET lettering (uppercase only) */
+@font-face {
+  font-family: 'HDWallet UI';
+  src: url('/fonts/HDWalletUI-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HDWallet Display';
+  src: url('/fonts/HDWalletDisplay-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* Global rules live in the components layer so Tailwind utilities on an element always win */
 @layer components {
   html,
@@ -124,6 +137,19 @@
 
   /* Buttons */
 
+  /* Labels set in the button face: uppercase, one weight, never synthesized bold */
+  .button-label,
+  .custom-button,
+  .custom-button-success,
+  .custom-button-warning,
+  .custom-button-error {
+    font-family: var(--hd-font-button);
+    font-weight: 400;
+    font-synthesis: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
   .custom-button,
   .custom-button-success,
   .custom-button-warning,
@@ -135,10 +161,7 @@
     height: 36px;
     padding: 0 14px;
     border-radius: var(--hd-radius-field);
-    font-family: var(--hd-font-sans);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0;
+    font-size: 14px;
     white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
   }
@@ -160,7 +183,6 @@
   .custom-button-success {
     background-color: var(--hd-accent);
     color: var(--hd-on-accent);
-    font-weight: 600;
   }
 
   .custom-button-success:hover {
@@ -174,7 +196,6 @@
   .custom-button-warning {
     background-color: var(--hd-warning);
     color: var(--hd-on-accent);
-    font-weight: 600;
   }
 
   .custom-button-warning:hover,
@@ -185,7 +206,6 @@
   .custom-button-error {
     background-color: var(--hd-danger);
     color: var(--hd-on-accent);
-    font-weight: 600;
   }
 
   fieldset[disabled] .custom-button,

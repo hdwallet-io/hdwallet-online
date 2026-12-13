@@ -4,8 +4,12 @@
   height: 28px;
   border-radius: var(--hd-radius-chip);
   color: var(--hd-muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 }

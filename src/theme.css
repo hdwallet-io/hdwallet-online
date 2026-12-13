@@ -59,6 +59,9 @@
   --hd-radius-chip: 6px;
   --hd-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  /* Button labels: HDWallet UI, the uppercase face drawn from the logo's WALLET lettering */
+  --hd-font-button: 'HDWallet UI', var(--hd-font-sans);
+
   /* Logo colors: the shape is fixed, its paint follows the theme */
   --hd-logo-body: #83B9FF;
   --hd-logo-card: #0C7B93;
@@ -177,6 +180,7 @@
   --hd-radius-chip: 0;
   --hd-font-sans: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
   --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --hd-font-button: var(--hd-font-mono);
 }
 
 /* Blueprint: a technical drawing on a grid */

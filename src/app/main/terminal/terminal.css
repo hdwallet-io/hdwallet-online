@@ -51,7 +51,12 @@ pre ::ng-deep .tok-error { color: var(--hd-danger); font-weight: 600; }
   border: 1px solid var(--hd-border);
   background-color: var(--hd-surface);
   color: var(--hd-muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   opacity: 0;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
@@ -88,7 +93,7 @@ pre ::ng-deep .tok-error { color: var(--hd-danger); font-weight: 600; }
 .pane-button {
   height: 30px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: 13px;
   background-color: var(--hd-surface);
 }
 
@@ -127,6 +132,11 @@ pre ::ng-deep .tok-error { color: var(--hd-danger); font-weight: 600; }
   border: 1px solid var(--hd-border-strong);
   background-color: var(--hd-surface);
   color: var(--hd-text);
-  font-size: 12px;
+  font-size: 13px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
