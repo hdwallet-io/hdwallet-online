@@ -15,6 +15,39 @@
   color: var(--hd-warning);
 }
 
+.disclaimer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.disclaimer-badge {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--hd-radius-chip);
+  border: 1px solid var(--hd-warning-border);
+  color: var(--hd-warning);
+}
+
+.disclaimer-heading {
+  font-family: var(--hd-font-heading);
+  font-size: 14px;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hd-warning);
+}
+
+.disclaimer-subtitle {
+  font-size: 12px;
+  color: var(--hd-muted);
+}
+
 .disclaimer-title {
   font-size: 13px;
   font-weight: 600;
@@ -53,7 +86,7 @@
 
 /* "This project is 100% open-source code" in HDWallet Display, like the card titles */
 .yo-footer-os h2 {
-  font-family: var(--hd-font-heading);
+  font-family: var(--hd-font-button);
   font-size: 15px;
   font-weight: 400;
   font-synthesis: none;

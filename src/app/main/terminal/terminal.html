@@ -3,20 +3,23 @@
     <div class="flex items-center gap-2.5 min-w-0">
       <span class="pane-title">Output</span>
     </div>
-    <fieldset class="w-auto flex-none" [disabled]="!toBoolean(storageService.getStorage('disclaimer'))">
-      <div class="flex gap-2">
-        <fieldset class="w-auto" [disabled]="terminalService.stopDerivation()">
-          <button type="button" class="custom-button pane-button" (click)="stop()">Stop</button>
-        </fieldset>
-        <fieldset class="w-auto" [disabled]="!results().length">
-          <button type="button" class="custom-button pane-button" aria-label="Copy all results" (click)="copyAll()">{{ copiedId() === 'all' ? 'Copied' : 'Copy' }}</button>
-        </fieldset>
-        <button type="button" class="custom-button pane-button" (click)="clear()">Clear</button>
-        <button type="button" class="custom-button pane-button terminal-close sm:hidden" aria-label="Close output" (click)="terminalService.showTerminal.set(false)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-    </fieldset>
+    <div class="flex-none flex gap-2">
+      <fieldset class="w-auto" [disabled]="!toBoolean(storageService.getStorage('disclaimer'))">
+        <div class="flex gap-2">
+          <fieldset class="w-auto" [disabled]="terminalService.stopDerivation()">
+            <button type="button" class="custom-button pane-button" (click)="stop()">Stop</button>
+          </fieldset>
+          <fieldset class="w-auto" [disabled]="!results().length">
+            <button type="button" class="custom-button pane-button" aria-label="Copy all results" (click)="copyAll()">{{ copiedId() === 'all' ? 'Copied' : 'Copy' }}</button>
+          </fieldset>
+          <button type="button" class="custom-button pane-button" (click)="clear()">Clear</button>
+        </div>
+      </fieldset>
+      <!-- Never disabled, so the dashboard can be reached again before the disclaimer is accepted -->
+      <button type="button" class="custom-button pane-button terminal-close sm:hidden" aria-label="Close output" (click)="terminalService.showTerminal.set(false)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
   </div>
 
   @if (progress() !== null) {

@@ -440,3 +440,33 @@
     color: var(--hd-on-accent);
   }
 }
+
+/* Until the disclaimer is accepted, the accent parts of the form take the theme's disabled
+   colour like its fields. Outside the layer so it wins over the component styles that colour them. */
+fieldset[disabled] :is(.step-card-number, .step-card-title, .step-card-subtitle, .input-action, .hint, .hint *, .tab-item, .path-chip, .path-label,
+    .card-name a, .new, .card-language, .chip, .card-links a) {
+  color: var(--hd-disabled) !important;
+}
+
+fieldset[disabled] :is(.step-card-number, .path-chip, .chip, .new) {
+  background-color: var(--hd-field) !important;
+  border-color: var(--hd-border-subtle) !important;
+  box-shadow: none !important;
+}
+
+fieldset[disabled] :is(.path-lock, .hint-lock) {
+  stroke: var(--hd-disabled) !important;
+}
+
+fieldset[disabled] .chip svg {
+  fill: var(--hd-disabled) !important;
+}
+
+fieldset[disabled] .path-link {
+  background-color: var(--hd-disabled) !important;
+}
+
+/* Mainnet is all square edges: switches and checkboxes too */
+[data-theme="mainnet"] :is(.switch, .switch-thumb, .custom-checkbox input[type="checkbox"], input[type="checkbox"]) {
+  border-radius: 0 !important;
+}

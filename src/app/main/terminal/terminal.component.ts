@@ -121,6 +121,10 @@ export class TerminalComponent implements AfterViewInit {
     // "Remember output" in Settings: save what is on screen, or wipe what was saved
     effect(() => this.settingsService.rememberOutput() ? this.save() : this.storageService.clearStorage('terminal'));
     this.terminalService.messages.pipe(takeUntilDestroyed()).subscribe((message) => this.receive(message));
+    // Shown by the pane itself, as it may open after the dashboard; "I understand" clears it
+    if (!toBoolean(this.storageService.getStorage('disclaimer'))) {
+      this.receive({ warning: 'Read and understand the disclaimer before proceeding' });
+    }
   }
 
   ngAfterViewInit(): void {

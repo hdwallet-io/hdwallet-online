@@ -1,5 +1,5 @@
 import {
-  AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnInit, Renderer2, ViewChild
+  AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnInit, Renderer2, signal, ViewChild
 } from '@angular/core';
 import { NgClass, NgIf } from '@angular/common';
 
@@ -60,13 +60,33 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     if (this.storageService.getStorage('disclaimer') !== 'true') {
       this.storageService.clearStorage('terminal');
-      this.terminalService.update('Read and understand the disclaimer before proceeding', 'warning', false);
       this.disabledStateService.setDisabledState(true);
     }
   }
 
   ngAfterViewInit(): void {
     setTimeout((): void => { this.updateModalHeights() }, 10);
+  }
+
+  /** Browsers that can fill the screen with a page; iPhone Safari cannot, so the button is not shown there. */
+  readonly canFullscreen: boolean = !!(document.fullscreenEnabled || (document as any).webkitFullscreenEnabled);
+  readonly isFullscreen = signal<boolean>(false);
+
+  toggleFullscreen(): void {
+    const doc = document as any;
+    if (document.fullscreenElement || doc.webkitFullscreenElement) {
+      (document.exitFullscreen ?? doc.webkitExitFullscreen)?.call(document);
+    } else {
+      const root = document.documentElement as any;
+      (root.requestFullscreen ?? root.webkitRequestFullscreen)?.call(root);
+    }
+  }
+
+  // Also follows Esc and the browser's own controls
+  @HostListener('document:fullscreenchange')
+  @HostListener('document:webkitfullscreenchange')
+  onFullscreenChange(): void {
+    this.isFullscreen.set(!!(document.fullscreenElement || (document as any).webkitFullscreenElement));
   }
 
   iUnderstand(): void {
