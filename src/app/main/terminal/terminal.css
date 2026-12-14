@@ -41,6 +41,12 @@ pre ::ng-deep .tok-error { color: var(--hd-danger); font-weight: 600; }
   margin-top: 0;
 }
 
+/* One-line messages in a row sit closer than results */
+.entry:is(.warning, .error) + .entry:is(.warning, .error) {
+  padding-top: 3px;
+  margin-top: 3px;
+}
+
 /* Centered on the first line of its entry, whatever the entry's top padding (2px, 6px or 0) */
 .entry-copy {
   --line: calc(12.5px * 1.7);
