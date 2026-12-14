@@ -189,9 +189,20 @@ function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterfac
   return withTONAddresses(hdwallet, hdwallet.getDump(['root', ...(data.exclude ?? '').split(',')]), data);
 }
 
+/**
+ * A single path (no ranges) in JSON, with the root kept, comes out as one getDump() result, the wallet
+ * and the path together, when `combineSinglePath` is on; otherwise as the root and the path apart.
+ */
+function isCombined(hdwallet: HDWallet, data: DumpsInterface, combineSinglePath: boolean): boolean {
+  return combineSinglePath && data.format === 'json' && !!hdwallet.derivation
+    && !(data.exclude ?? '').split(',').includes('root')
+    && countPaths(hdwallet.derivation.getDerivations() as PathLevel[]) === 1;
+}
+
 /** How many dumps streamDumps() will emit: the root dump (JSON, unless excluded) plus one per path. */
-export function expectedDumps(hdwallet: HDWallet, data: DumpsInterface): number {
+export function expectedDumps(hdwallet: HDWallet, data: DumpsInterface, combineSinglePath: boolean = false): number {
   if (!hdwallet.derivation) return 1;
+  if (isCombined(hdwallet, data, combineSinglePath)) return 1;
   const root = data.format === 'json' && !(data.exclude ?? '').split(',').includes('root') ? 1 : 0;
   return root + countPaths(hdwallet.derivation.getDerivations() as PathLevel[]);
 }
@@ -201,12 +212,16 @@ export interface StreamOptions {
   onDump: (dump: DictionaryInterface) => void;
   /** Checked before each path; return true to stop early. */
   isStopped: () => boolean;
+  /** One result for a single path in JSON (getDump) instead of the root and the path apart. */
+  combineSinglePath?: boolean;
 }
 
 /**
  * Emits the root dump (JSON only, unless `root` is excluded) and then one dump
  * per path in the derivation ranges, yielding to the browser between paths so
- * the output streams in and Stop stays responsive. Returns every dump emitted.
+ * the output streams in and Stop stays responsive; this is getDumps() of the
+ * library, but streamed. A single path in JSON can come out as one getDump()
+ * result instead (combineSinglePath). Returns every dump emitted.
  */
 export async function streamDumps(hdwallet: HDWallet, data: DumpsInterface, options: StreamOptions): Promise<DictionaryInterface[]> {
   const dumps: DictionaryInterface[] = [];
@@ -217,6 +232,13 @@ export async function streamDumps(hdwallet: HDWallet, data: DumpsInterface, opti
 
   if (!hdwallet.derivation) {
     emit(withTONAddresses(hdwallet, hdwallet.getDump((data.exclude ?? '').split(',')), data));
+    return dumps;
+  }
+
+  if (isCombined(hdwallet, data, options.combineSinglePath ?? false)) {
+    const dump = hdwallet.getDump((data.exclude ?? '').split(','));
+    if (dump['derivation']) dump['derivation'] = withTONAddresses(hdwallet, dump['derivation'], data);
+    emit(dump);
     return dumps;
   }
 

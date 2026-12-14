@@ -46,6 +46,10 @@ export class SettingsComponent {
     this.settings.theme.set(theme);
   }
 
+  toggleSinglePath(): void {
+    this.settings.combineSinglePath.update((on: boolean) => !on);
+  }
+
   toggleRemember(): void {
     this.settings.rememberOutput.update((remember: boolean) => !remember);
   }

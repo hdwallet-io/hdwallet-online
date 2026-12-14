@@ -26,6 +26,7 @@ interface StoredSettings {
   theme?: ThemeName | 'system';
   rememberOutput?: boolean;
   outputView?: OutputView;
+  combineSinglePath?: boolean;
 }
 
 /** Everything the app keeps in localStorage; Reset removes exactly these. */
@@ -53,6 +54,8 @@ export class SettingsService {
     this.stored.rememberOutput ?? localStorage.getItem('remember-output') === 'true'
   );
 
+  /** A path without ranges, in JSON, as one result (the wallet and the path together, like getDump). On by default. */
+  readonly combineSinglePath = signal<boolean>(this.stored.combineSinglePath ?? true);
   /** How results show in the output pane: JSON/CSV text, or one card of labelled rows per result. */
   readonly outputView = signal<OutputView>(this.stored.outputView === 'cards' ? 'cards' : 'text');
 
@@ -68,7 +71,7 @@ export class SettingsService {
 
     effect(() => document.documentElement.setAttribute('data-theme', this.activeTheme()));
     effect(() => {
-      const settings: StoredSettings = { theme: this.theme(), rememberOutput: this.rememberOutput(), outputView: this.outputView() };
+      const settings: StoredSettings = { theme: this.theme(), rememberOutput: this.rememberOutput(), outputView: this.outputView(), combineSinglePath: this.combineSinglePath() };
       localStorage.setItem('settings', JSON.stringify(settings));
     });
   }

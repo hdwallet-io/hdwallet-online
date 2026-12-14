@@ -9,6 +9,7 @@ import { getCryptocurrency } from '@hdwallet/core/cryptocurrencies';
 import { ComboboxInterface, DictionaryInterface, DumpsInterface } from '../../../../../interfaces';
 import { getDateTimeStamp, saveAsCSV, saveAsJSON, toLowerCase } from '../../../../../utils';
 import { StorageService } from '../../../../services/storage/storage.service';
+import { SettingsService } from '../../../../services/settings/settings.service';
 import { TerminalService } from '../../../../services/terminal/terminal.service';
 import { GroupBoxService } from '../../../../services/group-box/group-box.service';
 import { CustomComboboxComponent } from '../../../../common/custom-combobox/custom-combobox.component';
@@ -87,7 +88,8 @@ export class DumpsComponent implements OnInit {
     private storageService: StorageService,
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private elementRef: ElementRef<HTMLElement>
+    private elementRef: ElementRef<HTMLElement>,
+    private settingsService: SettingsService
   ) {
     this.form = createDumpsForm(formBuilder);
     this.selectSymbol('BTC');
@@ -462,11 +464,13 @@ export class DumpsComponent implements OnInit {
       return this.fail('derivation', error);
     }
 
-    this.terminalService.startRun(`${data.hd} · ${getCryptocurrency(data.symbol).NAME}`, expectedDumps(hdwallet, data));
+    const combineSinglePath = this.settingsService.combineSinglePath();
+    this.terminalService.startRun(`${data.hd} · ${getCryptocurrency(data.symbol).NAME}`, expectedDumps(hdwallet, data, combineSinglePath));
     try {
       const dumps = await streamDumps(hdwallet, data, {
         onDump: (dump: DictionaryInterface) => this.terminalService.result(dump, data.format),
-        isStopped: () => this.terminalService.stopDerivation()
+        isStopped: () => this.terminalService.stopDerivation(),
+        combineSinglePath
       });
       if (mode === 'save' && hdwallet.derivation) {
         const name = `hdwallet-${getDateTimeStamp()}`;
