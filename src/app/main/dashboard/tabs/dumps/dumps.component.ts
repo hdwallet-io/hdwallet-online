@@ -10,6 +10,7 @@ import { ComboboxInterface, DictionaryInterface, DumpsInterface } from '../../..
 import { getDateTimeStamp, saveAsCSV, saveAsJSON, toLowerCase } from '../../../../../utils';
 import { StorageService } from '../../../../services/storage/storage.service';
 import { SettingsService } from '../../../../services/settings/settings.service';
+import { AnalyticsService, resultsBucket } from '../../../../services/analytics/analytics.service';
 import { TerminalService } from '../../../../services/terminal/terminal.service';
 import { GroupBoxService } from '../../../../services/group-box/group-box.service';
 import { CustomComboboxComponent } from '../../../../common/custom-combobox/custom-combobox.component';
@@ -24,7 +25,7 @@ import {
   derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
 } from './dumps.options';
 import { DERIVATION_FIELDS, DerivationField, pathDiagram, PathSegment } from './dumps.derivation';
-import { applyDerivation, createHDWallet, decryptWIF, expectedDumps, streamDumps } from './dumps.generator';
+import { applyDerivation, countPaths, createHDWallet, decryptWIF, expectedDumps, PathLevel, streamDumps } from './dumps.generator';
 
 /** The four cards of the form. Errors and warnings are pinned to one of them. */
 export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
@@ -89,7 +90,8 @@ export class DumpsComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private elementRef: ElementRef<HTMLElement>,
-    private settingsService: SettingsService
+    private settingsService: SettingsService,
+    private analytics: AnalyticsService
   ) {
     this.form = createDumpsForm(formBuilder);
     this.selectSymbol('BTC');
@@ -425,6 +427,7 @@ export class DumpsComponent implements OnInit {
       if (control.invalid && control.errors) {
         this.terminalService.update(describeError(key, control.errors), 'error');
         this.groupBoxService.update(card, 'error');
+        this.analytics.event('generate_error', { card });
         return false;
       }
     }
@@ -465,6 +468,8 @@ export class DumpsComponent implements OnInit {
     }
 
     const combineSinglePath = this.settingsService.combineSinglePath();
+    // Counted before the run, which walks the derivation in place
+    const isRange = !!hdwallet.derivation && countPaths(hdwallet.derivation.getDerivations() as PathLevel[]) > 1;
     this.terminalService.startRun(`${data.hd} · ${getCryptocurrency(data.symbol).NAME}`, expectedDumps(hdwallet, data, combineSinglePath));
     try {
       const dumps = await streamDumps(hdwallet, data, {
@@ -476,6 +481,21 @@ export class DumpsComponent implements OnInit {
         const name = `hdwallet-${getDateTimeStamp()}`;
         data.format === 'csv' ? saveAsCSV(dumps, name) : saveAsJSON(dumps, name);
       }
+      // Names of the choices only; nothing typed or generated is reported. A stopped run sent its own event
+      const cryptocurrency = getCryptocurrency(data.symbol).NAME;
+      if (!this.terminalService.stopDerivation()) {
+        this.analytics.event('generate', {
+          cryptocurrency,
+          ecc: data.ecc,
+          hd: data.hd,
+          source: data.from,
+          derivation: hdwallet.derivation ? data.derivation : 'none',
+          format: data.format,
+          results: resultsBucket(dumps.length),
+          range: isRange ? 'yes' : 'no'
+        });
+      }
+      if (mode === 'save' && hdwallet.derivation) this.analytics.event('save_file', { format: data.format, cryptocurrency });
       this.groupBoxService.clear();
     } catch (error) {
       this.fail('output', error);
@@ -488,6 +508,7 @@ export class DumpsComponent implements OnInit {
   private fail(card: DumpsCard, error: unknown): void {
     this.terminalService.update((error as Error).message, 'error');
     this.groupBoxService.update(card, 'error');
+    this.analytics.event('generate_error', { card });
   }
 
   /** Opens the Share dialog with exactly the fields that matter for the current source. */

@@ -1,7 +1,10 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+
+import { getCryptocurrency } from '@hdwallet/core/cryptocurrencies';
 
 import { DictionaryInterface } from '../../../../interfaces';
 import { copyToClipboard } from '../../../../utils';
+import { AnalyticsService } from '../../../services/analytics/analytics.service';
 import { FieldKey, FIELDS } from '../tabs/dumps/dumps.fields';
 
 const endpoint: string = 'https://hdwallet.online';
@@ -31,6 +34,7 @@ interface ShareItem {
 })
 export class ShareComponent {
 
+  private readonly analytics = inject(AnalyticsService);
   readonly items = signal<ShareItem[]>([]);
   readonly included = signal<Set<string>>(new Set());
   readonly copyMessage = signal<'Copy' | 'Copied' | 'Failed'>('Copy');
@@ -78,7 +82,15 @@ export class ShareComponent {
   }
 
   async copyURL(): Promise<void> {
-    this.copyMessage.set(await copyToClipboard(this.url()) ? 'Copied' : 'Failed');
+    const copied = await copyToClipboard(this.url());
+    this.copyMessage.set(copied ? 'Copied' : 'Failed');
+    if (copied) {
+      const symbol = String(this.items().find((item: ShareItem) => item.key === 'symbol')?.value ?? '');
+      let cryptocurrency = symbol;
+      try { cryptocurrency = getCryptocurrency(symbol).NAME; } catch { /* keep the symbol */ }
+      // Whether the link carries secrets, never which ones or their values
+      this.analytics.event('share_link', { cryptocurrency, includes_secrets: this.includedSecrets().length ? 'yes' : 'no' });
+    }
     setTimeout(() => this.copyMessage.set('Copy'), 1200);
   }
 }

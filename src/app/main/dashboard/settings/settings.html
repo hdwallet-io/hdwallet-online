@@ -77,7 +77,7 @@
       <div class="view-choice" role="radiogroup" aria-label="Output view">
         @for (view of outputViews; track view.key) {
           <button type="button" role="radio" class="view-option" [class.active]="settings.outputView() === view.key"
-                  [attr.aria-checked]="settings.outputView() === view.key" (click)="settings.outputView.set(view.key)">{{ view.name }}</button>
+                  [attr.aria-checked]="settings.outputView() === view.key" (click)="selectView(view.key)">{{ view.name }}</button>
         }
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, effect, ElementRef, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
@@ -9,6 +9,7 @@ import { StorageService } from '../../services/storage/storage.service';
 import { TerminalMessage, TerminalService } from '../../services/terminal/terminal.service';
 import { GroupBoxService } from '../../services/group-box/group-box.service';
 import { SettingsService } from '../../services/settings/settings.service';
+import { AnalyticsService } from '../../services/analytics/analytics.service';
 
 /** One block of the output pane. `html` is escaped and colored; `text` is what Copy puts on the clipboard. */
 interface OutputEntry {
@@ -74,6 +75,13 @@ const MAX_ENTRIES = 500;
 export class TerminalComponent implements AfterViewInit {
 
   @ViewChild('scroller') scroller?: ElementRef<HTMLElement>;
+
+  private readonly analytics = inject(AnalyticsService);
+
+  stop(): void {
+    this.terminalService.stopDerivation.set(true);
+    this.analytics.event('stop', {});
+  }
 
   /** Results as cards of labelled rows, chosen in Settings. */
   readonly isCards = computed<boolean>(() => this.settingsService.outputView() === 'cards');

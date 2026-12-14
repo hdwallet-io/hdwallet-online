@@ -14,6 +14,7 @@ import { ShareComponent } from './share/share.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { StorageService } from '../../services/storage/storage.service';
 import { DisabledStateService } from '../../services/disabled-state/disabled-state.service';
+import { AnalyticsService } from '../../services/analytics/analytics.service';
 import { toBoolean } from '../../../utils';
 
 @Component({
@@ -50,7 +51,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     public storageService: StorageService,
     private changeDetectorRef: ChangeDetectorRef,
     private disabledStateService: DisabledStateService,
-    private renderer2: Renderer2
+    private renderer2: Renderer2,
+    private analytics: AnalyticsService
   ) {
     this.currentYear = new Date().getFullYear();
   }
@@ -69,6 +71,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   iUnderstand(): void {
     this.storageService.setStorage('disclaimer', true);
+    this.analytics.event('disclaimer_accepted', {});
     // Apply the link the visitor opened, e.g. slip10-ed25519/SOL?hd=BIP44
     const action: string | null = this.storageService.getPendingAction();
     if (action !== null) {
@@ -102,6 +105,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   donation(): void {
+    this.analytics.event('outbound_click', { link: 'Donation' });
     this.donationModal.open();
     this.renderer2.setProperty(this.main, 'scrollTop', 0);
   }

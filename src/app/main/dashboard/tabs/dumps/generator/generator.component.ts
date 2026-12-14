@@ -7,7 +7,7 @@
  * the form does not know (strength, words, the mnemonic behind a seed, ...).
  */
 
-import { Component, computed, effect, EventEmitter, input, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { ENTROPIES } from '@hdwallet/core/entropies';
@@ -20,6 +20,7 @@ import { CustomComboboxComponent } from '../../../../../common/custom-combobox/c
 import { TerminalService } from '../../../../../services/terminal/terminal.service';
 import { GroupBoxService } from '../../../../../services/group-box/group-box.service';
 import { DumpsState, languageOptions } from '../dumps.options';
+import { AnalyticsService } from '../../../../../services/analytics/analytics.service';
 
 export type GeneratorKind = 'entropy' | 'mnemonic' | 'seed' | 'passphrase';
 
@@ -102,6 +103,7 @@ export class GeneratorComponent {
   private readonly mnemonicClass = computed(() => this.find(() => MNEMONICS.getMnemonicClass(this.client())));
 
   private readonly choices: Choices = readChoices();
+  private readonly analytics = inject(AnalyticsService);
 
   constructor(
     private terminalService: TerminalService,
@@ -164,6 +166,14 @@ export class GeneratorComponent {
       const value = this.make();
       if (value === null) return;
       this.saveChoices();
+      // The kind of value and the options picked, never the value itself
+      const kind = this.kind();
+      this.analytics.event('generator_used', {
+        kind,
+        client: kind === 'passphrase' ? 'random' : this.client(),
+        ...(kind === 'mnemonic' ? { language: this.language.value, words: this.from.value === 'words' ? String(this.words.value) : 'from-entropy' } : {}),
+        ...(kind === 'entropy' ? { strength: String(this.strength.value) } : {})
+      });
       this.groupBoxService.update(null, null);
       this.generated.emit(value);
     } catch (error) {
