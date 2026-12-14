@@ -131,23 +131,6 @@ button.path-chip:hover,
   color: var(--hd-faint);
 }
 
-.hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--hd-faint);
-}
-
-.hint-lock {
-  width: 11px;
-  height: 11px;
-  fill: none;
-  stroke: var(--hd-accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
 /* A key field and its checkbox on one row; the key takes the width, the checkbox sits at the end level with the box */
 .field-row {
   display: flex;

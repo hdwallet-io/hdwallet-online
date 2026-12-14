@@ -443,7 +443,7 @@
 
 /* Until the disclaimer is accepted, the accent parts of the form take the theme's disabled
    colour like its fields. Outside the layer so it wins over the component styles that colour them. */
-fieldset[disabled] :is(.step-card-number, .step-card-title, .step-card-subtitle, .input-action, .hint, .hint *, .tab-item, .path-chip, .path-label,
+fieldset[disabled] :is(.step-card-number, .step-card-title, .step-card-subtitle, .input-action, .tab-item, .path-chip, .path-label,
     .card-name a, .new, .card-language, .chip, .card-links a) {
   color: var(--hd-disabled) !important;
 }
@@ -454,7 +454,7 @@ fieldset[disabled] :is(.step-card-number, .path-chip, .chip, .new) {
   box-shadow: none !important;
 }
 
-fieldset[disabled] :is(.path-lock, .hint-lock) {
+fieldset[disabled] .path-lock {
   stroke: var(--hd-disabled) !important;
 }
 

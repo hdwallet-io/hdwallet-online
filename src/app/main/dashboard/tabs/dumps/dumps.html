@@ -99,40 +99,32 @@
     </div>
   }
 
-  <!-- 3. Derivation: which paths to walk -->
-  <app-step-card [step]="3" heading="Derivation" [subtitle]="derivable() ? state().derivation : ''" [status]="cardStatus('derivation')">
-    @if (derivable()) {
-      <!-- A single derivation has nothing to pick; the subtitle names it -->
-      @if (allowedDerivations().length > 1) {
-      <div class="flex flex-wrap gap-0.5" role="tablist">
-        <!-- Only the derivations the HD standard supports -->
-        @for (derivation of allowedDerivations(); track derivation) {
-          <button type="button" role="tab" class="tab-item px-2"
-                  [class.active]="state().derivation === derivation"
-                  (click)="selectDerivation(derivation)">{{ derivation }}</button>
-        }
-      </div>
+  <!-- 3. Derivation: which paths to walk; a single key (WIF, private or public key) has none, so the card is left out -->
+  @if (derivable()) {
+  <app-step-card [step]="3" heading="Derivation" [subtitle]="state().derivation" [status]="cardStatus('derivation')">
+    <!-- A single derivation has nothing to pick; the subtitle names it -->
+    @if (allowedDerivations().length > 1) {
+    <div class="flex flex-wrap gap-0.5" role="tablist">
+      <!-- Only the derivations the HD standard supports -->
+      @for (derivation of allowedDerivations(); track derivation) {
+        <button type="button" role="tab" class="tab-item px-2"
+                [class.active]="state().derivation === derivation"
+                (click)="selectDerivation(derivation)">{{ derivation }}</button>
       }
-
-
-      <!-- Custom: the path with its preset beside it; the others: indexes side by side -->
-      <div [class]="state().derivation === 'Custom' ? 'grid grid-cols-[minmax(0,1fr)_180px] @max-md:grid-cols-1 gap-2.5' : gridFor(derivationFields().length)">
-        @for (item of derivationFields(); track item.key) {
-          <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.key === 'path' && !!state().customClient, input: item.input }"></ng-container>
-        }
-      </div>
-
-      <p class="hint">
-        <svg class="hint-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        hardened · ranges like <span class="mono">0-10</span> walk every index in between
-      </p>
-    } @else {
-      <p class="hint">{{ sourceLabel() }} is a single key without children, so it is dumped as it is.</p>
+    </div>
     }
-  </app-step-card>
 
-  <!-- 4. Output: format and actions -->
-  <app-step-card [step]="4" heading="Output" subtitle="Format" [status]="cardStatus('output')">
+    <!-- Custom: the path with its preset beside it; the others: indexes side by side -->
+    <div [class]="state().derivation === 'Custom' ? 'grid grid-cols-[minmax(0,1fr)_180px] @max-md:grid-cols-1 gap-2.5' : gridFor(derivationFields().length)">
+      @for (item of derivationFields(); track item.key) {
+        <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.key === 'path' && !!state().customClient, input: item.input }"></ng-container>
+      }
+    </div>
+  </app-step-card>
+  }
+
+  <!-- 4. Output (3 without a derivation): format and actions -->
+  <app-step-card [step]="derivable() ? 4 : 3" heading="Output" subtitle="Format" [status]="cardStatus('output')">
     <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-2.5">
       <ng-container *ngTemplateOutlet="field; context: { key: 'format', locked: !derivable() }"></ng-container>
       <!-- A separate input per format: one input switched between the two fields kept showing and editing Exclude -->
