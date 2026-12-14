@@ -16,20 +16,25 @@ export class GroupBoxService {
     return this.groupBox();
   }
 
+  /** Marks one card with a warning or error border; a new object each time so the signal notifies. */
   update(name: string | null, flag: 'warning' | 'error' | null): void {
-    let groupBox: GroupBoxInterface = gBox;
-    groupBox.name = name;
-    if (flag === 'warning') {
-      groupBox.flag = groupBox.flags.warning;
-    } else if (flag === 'error') {
-      groupBox.flag = groupBox.flags.error;
-    } else {
-      groupBox.flag = groupBox.color;
-    }
-    this.groupBox.set(groupBox);
+    const flags = gBox.flags;
+    this.groupBox.set({
+      ...gBox,
+      name,
+      flag: flag === 'warning' ? flags.warning : flag === 'error' ? flags.error : gBox.color
+    });
   }
 
   clear(): void {
     this.update(null, null);
+  }
+
+  /** The state of one card, for StepCard's border: 'warning', 'error' or null. */
+  statusOf(name: string): 'warning' | 'error' | null {
+    const box = this.groupBox();
+    if (box.name !== name || !box.flag) return null;
+    if (box.flag === box.flags.error) return 'error';
+    return box.flag === box.flags.warning ? 'warning' : null;
   }
 }

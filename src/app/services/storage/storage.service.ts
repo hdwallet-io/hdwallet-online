@@ -52,6 +52,23 @@ export class StorageService {
     return this;
   }
 
+  /**
+   * The link opened before the disclaimer was accepted, applied right after it is.
+   * Kept in sessionStorage, which the browser drops with the tab: the link may hold secrets.
+   */
+  public getPendingAction(): string | null {
+    return sessionStorage.getItem('action');
+  }
+
+  public setPendingAction(action: string): void {
+    sessionStorage.setItem('action', action);
+  }
+
+  public clearPendingAction(): void {
+    sessionStorage.removeItem('action');
+    localStorage.removeItem('action'); // written by older versions
+  }
+
   public clear(): StorageService {
     localStorage.clear();
     return this;

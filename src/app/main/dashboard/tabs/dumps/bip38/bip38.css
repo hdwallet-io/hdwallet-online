@@ -1,0 +1,33 @@
+/* Wide enough for "New Encrypted Key" without cutting it */
+.generator-row > .field.mode {
+  flex: 1 1 190px;
+}
+
+.row-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.lot-pair {
+  flex: 2 1 240px;
+  display: flex;
+  gap: 10px;
+}
+
+.lot-pair > .field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bip38-progress {
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: var(--hd-border-subtle);
+}
+
+.bip38-progress-bar {
+  height: 100%;
+  background-color: var(--hd-accent);
+  transition: width 0.15s ease;
+}

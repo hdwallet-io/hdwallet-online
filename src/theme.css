@@ -1,0 +1,309 @@
+/*
+ * HDWallet Online design tokens.
+ *
+ * Every color, font and radius used by the app lives here as a CSS custom
+ * property. Components reference the tokens (directly or through the Tailwind
+ * utilities generated below), never raw values, so another theme only has to
+ * redefine this block under its own [data-theme] selector.
+ */
+
+:root,
+[data-theme="obsidian"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --hd-bg: #0B0F14;
+  --hd-surface: #11171F;
+  --hd-field: #18202A;
+  --hd-field-hover: #1E2834;
+  --hd-pane: #06080B;
+  --hd-overlay: rgba(3, 5, 8, 0.72);
+
+  /* Borders */
+  --hd-border: rgba(131, 185, 255, 0.14);
+  --hd-border-subtle: rgba(131, 185, 255, 0.10);
+  --hd-border-strong: rgba(131, 185, 255, 0.40);
+
+  /* Text */
+  --hd-text: #E6EDF5;
+  --hd-muted: #8A97A8;
+  --hd-faint: #5D6878;
+  --hd-disabled: #3E4855;
+
+  /* Accent */
+  --hd-accent: #83B9FF;
+  --hd-accent-hover: #B5D4FF;
+  --hd-accent-soft: rgba(131, 185, 255, 0.15);
+  --hd-on-accent: #0B0F14;
+  --hd-brand: #0C7B93;
+
+  /* Status */
+  --hd-success: #2FA36B;
+  --hd-warning: #F5B451;
+  --hd-warning-soft: rgba(245, 180, 81, 0.12);
+  --hd-warning-border: rgba(245, 180, 81, 0.45);
+  --hd-danger: #FF6B6B;
+  --hd-danger-soft: rgba(255, 107, 107, 0.15);
+  --hd-danger-border: rgba(255, 107, 107, 0.50);
+
+  /* Output syntax */
+  --hd-code-key: #83B9FF;
+  --hd-code-value: #E6EDF5;
+  --hd-code-literal: #F5B451;
+  --hd-code-punctuation: #8A97A8;
+  --hd-code-placeholder: #5D6878;
+
+  /* Shape and type */
+  --hd-radius-card: 12px;
+  --hd-radius-field: 8px;
+  --hd-radius-chip: 6px;
+  --hd-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  /* Button labels: HDWallet UI, the uppercase face drawn from the logo's WALLET lettering */
+  --hd-font-button: 'HDWallet UI', var(--hd-font-sans);
+  /* Card titles: HDWallet Display, the cut drawn like the logo's WALLET lettering */
+  --hd-font-heading: 'HDWallet Display', var(--hd-font-sans);
+
+  /* Logo colors: the shape is fixed, its paint follows the theme */
+  --hd-logo-body: #83B9FF;
+  --hd-logo-card: #0C7B93;
+  --hd-logo-inside: #0B0F14;
+  --hd-logo-text: #83B9FF;
+
+  /* Page background decoration (grids, glows); none for most themes */
+  --hd-bg-image: none;
+  --hd-bg-size: auto;
+}
+
+/* Paper Wallet: light, ink on paper */
+[data-theme="paper"] {
+  color-scheme: light;
+  --hd-bg: #FAF8F3;
+  --hd-surface: #FFFFFF;
+  --hd-field: #F4F2EC;
+  --hd-field-hover: #ECE9E1;
+  --hd-pane: #F3F0E8;
+  --hd-overlay: rgba(40, 36, 28, 0.35);
+  --hd-border: rgba(27, 27, 27, 0.12);
+  --hd-border-subtle: rgba(27, 27, 27, 0.08);
+  --hd-border-strong: rgba(27, 27, 27, 0.30);
+  --hd-text: #1B1B1B;
+  --hd-muted: #5F5B53;
+  --hd-faint: #8C877C;
+  --hd-disabled: #B9B4A8;
+  --hd-accent: #2257D6;
+  --hd-accent-hover: #1A46B0;
+  --hd-accent-soft: rgba(34, 87, 214, 0.10);
+  --hd-on-accent: #FFFFFF;
+  --hd-success: #1E8A55;
+  --hd-warning: #A86A12;
+  --hd-warning-soft: rgba(168, 106, 18, 0.08);
+  --hd-warning-border: rgba(168, 106, 18, 0.45);
+  --hd-danger: #C53030;
+  --hd-danger-soft: rgba(197, 48, 48, 0.10);
+  --hd-danger-border: rgba(197, 48, 48, 0.45);
+  --hd-code-key: #2257D6;
+  --hd-code-value: #1B1B1B;
+  --hd-code-literal: #A86A12;
+  --hd-code-punctuation: #8C877C;
+  --hd-code-placeholder: #B9B4A8;
+  --hd-radius-card: 8px;
+  --hd-radius-field: 6px;
+  --hd-radius-chip: 4px;
+  --hd-font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --hd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --hd-logo-body: #2257D6;
+  --hd-logo-card: #16378F;
+  --hd-logo-inside: #FFFFFF;
+  --hd-logo-text: #2257D6;
+}
+
+/* Vault: navy and gold, like a hardware wallet */
+[data-theme="vault"] {
+  --hd-bg: #0A1424;
+  --hd-surface: #0F1D33;
+  --hd-field: #14263F;
+  --hd-field-hover: #1A2F4D;
+  --hd-pane: #071020;
+  --hd-border: rgba(224, 179, 84, 0.18);
+  --hd-border-subtle: rgba(224, 179, 84, 0.11);
+  --hd-border-strong: rgba(224, 179, 84, 0.45);
+  --hd-text: #E8EDF5;
+  --hd-muted: #93A1B8;
+  --hd-faint: #63718A;
+  --hd-disabled: #3D4A60;
+  --hd-accent: #E0B354;
+  --hd-accent-hover: #EBC877;
+  --hd-accent-soft: rgba(224, 179, 84, 0.15);
+  --hd-on-accent: #0A1424;
+  --hd-code-key: #E0B354;
+  --hd-code-value: #E8EDF5;
+  --hd-code-literal: #7FB2FF;
+  --hd-code-punctuation: #93A1B8;
+  --hd-code-placeholder: #63718A;
+  --hd-radius-card: 6px;
+  --hd-radius-field: 4px;
+  --hd-radius-chip: 3px;
+  --hd-font-sans: 'Manrope Variable', Manrope, system-ui, sans-serif;
+  --hd-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Logo: the blue of the output pane, with a gold card and the navy of the page inside */
+  --hd-logo-body: #7FB2FF;
+  --hd-logo-card: #E0B354;
+  --hd-logo-inside: #0A1424;
+  --hd-logo-text: #7FB2FF;
+}
+
+/* Mainnet: green on black, a terminal */
+[data-theme="mainnet"] {
+  --hd-bg: #000000;
+  --hd-surface: #050A06;
+  --hd-field: #0A120C;
+  --hd-field-hover: #0F1A12;
+  --hd-pane: #000000;
+  --hd-border: rgba(57, 255, 136, 0.25);
+  --hd-border-subtle: rgba(57, 255, 136, 0.14);
+  --hd-border-strong: rgba(57, 255, 136, 0.50);
+  --hd-text: #C8FFD9;
+  --hd-muted: #5FA87A;
+  --hd-faint: #3F7A55;
+  --hd-disabled: #2E5C40;
+  --hd-accent: #39FF88;
+  --hd-accent-hover: #8DFFBF;
+  --hd-accent-soft: rgba(57, 255, 136, 0.12);
+  --hd-on-accent: #000000;
+  --hd-brand: #1F9E55;
+  --hd-success: #39FF88;
+  --hd-warning: #FFB000;
+  --hd-warning-soft: rgba(255, 176, 0, 0.10);
+  --hd-warning-border: rgba(255, 176, 0, 0.45);
+  --hd-danger: #FF5F5F;
+  --hd-code-key: #39FF88;
+  --hd-code-value: #C8FFD9;
+  --hd-code-literal: #FFB000;
+  --hd-code-punctuation: #5FA87A;
+  --hd-code-placeholder: #3F7A55;
+  --hd-radius-card: 0;
+  --hd-radius-field: 0;
+  --hd-radius-chip: 0;
+  --hd-font-sans: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --hd-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --hd-font-button: var(--hd-font-mono);
+  --hd-font-heading: var(--hd-font-mono);
+
+  /* Logo: neon green on black, with a deep green card */
+  --hd-logo-body: #39FF88;
+  --hd-logo-card: #1F9E55;
+  --hd-logo-inside: #000000;
+  --hd-logo-text: #39FF88;
+}
+
+/* Blueprint: a technical drawing on a grid */
+[data-theme="blueprint"] {
+  --hd-bg: #0E2A47;
+  --hd-surface: #12324F;
+  --hd-field: #173A5C;
+  --hd-field-hover: #1D4469;
+  --hd-pane: #0A2038;
+  --hd-border: rgba(255, 255, 255, 0.28);
+  --hd-border-subtle: rgba(255, 255, 255, 0.16);
+  --hd-border-strong: rgba(255, 255, 255, 0.50);
+  --hd-text: #F2F7FF;
+  --hd-muted: #9CC0E6;
+  --hd-faint: #6F8FB2;
+  --hd-disabled: #4A6A8C;
+  --hd-accent: #5CE1E6;
+  --hd-accent-hover: #A6F2F4;
+  --hd-accent-soft: rgba(92, 225, 230, 0.15);
+  --hd-on-accent: #0E2A47;
+  --hd-code-key: #5CE1E6;
+  --hd-code-value: #F2F7FF;
+  --hd-code-literal: #FFD36E;
+  --hd-code-punctuation: #9CC0E6;
+  --hd-code-placeholder: #6F8FB2;
+  --hd-radius-card: 0;
+  --hd-radius-field: 0;
+  --hd-radius-chip: 0;
+  --hd-font-sans: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --hd-font-mono: 'Space Mono', ui-monospace, monospace;
+  --hd-bg-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  --hd-bg-size: 24px 24px;
+
+  /* Logo: cyan, with a light gray card and the blueprint navy inside */
+  --hd-logo-body: #5CE1E6;
+  --hd-logo-card: #B4C3D6;
+  --hd-logo-inside: #0E2A47;
+  --hd-logo-text: #5CE1E6;
+}
+
+/* Aurora: violet and teal glows */
+[data-theme="aurora"] {
+  --hd-bg: #0D0B1A;
+  --hd-surface: #15122A;
+  --hd-field: #1C1835;
+  --hd-field-hover: #241F42;
+  --hd-pane: #0A0815;
+  --hd-border: rgba(255, 255, 255, 0.09);
+  --hd-border-subtle: rgba(255, 255, 255, 0.06);
+  --hd-border-strong: rgba(167, 139, 250, 0.45);
+  --hd-text: #ECEAF6;
+  --hd-muted: #9A94B8;
+  --hd-faint: #6B6589;
+  --hd-disabled: #45405F;
+  --hd-accent: #8B5CF6;
+  --hd-accent-hover: #A78BFA;
+  --hd-accent-soft: rgba(139, 92, 246, 0.20);
+  --hd-on-accent: #FFFFFF;
+  --hd-brand: #14B8A6;
+  --hd-code-key: #C4B5FD;
+  --hd-code-value: #DCD8EE;
+  --hd-code-literal: #5EEAD4;
+  --hd-code-punctuation: #9A94B8;
+  --hd-code-placeholder: #6B6589;
+  --hd-radius-card: 14px;
+  --hd-radius-field: 10px;
+  --hd-radius-chip: 8px;
+  --hd-font-sans: 'Sora Variable', Sora, system-ui, sans-serif;
+  --hd-font-mono: 'Fira Code Variable', 'Fira Code', ui-monospace, monospace;
+  --hd-bg-image: radial-gradient(600px 420px at 8% 0%, rgba(139, 92, 246, 0.22), transparent 70%), radial-gradient(620px 460px at 100% 100%, rgba(20, 184, 166, 0.16), transparent 70%);
+  --hd-bg-size: auto;
+
+  /* Logo: violet, with a teal card */
+  --hd-logo-body: #8B5CF6;
+  --hd-logo-card: #14B8A6;
+  --hd-logo-inside: #0D0B1A;
+  --hd-logo-text: #8B5CF6;
+}
+
+/* Tailwind utilities (bg-surface, text-muted, border-subtle, rounded-card, font-mono, ...) */
+@theme inline {
+  --color-bg: var(--hd-bg);
+  --color-surface: var(--hd-surface);
+  --color-field: var(--hd-field);
+  --color-field-hover: var(--hd-field-hover);
+  --color-pane: var(--hd-pane);
+  --color-overlay: var(--hd-overlay);
+  --color-line: var(--hd-border);
+  --color-line-subtle: var(--hd-border-subtle);
+  --color-line-strong: var(--hd-border-strong);
+  --color-text: var(--hd-text);
+  --color-muted: var(--hd-muted);
+  --color-faint: var(--hd-faint);
+  --color-disabled: var(--hd-disabled);
+  --color-accent: var(--hd-accent);
+  --color-accent-hover: var(--hd-accent-hover);
+  --color-accent-soft: var(--hd-accent-soft);
+  --color-on-accent: var(--hd-on-accent);
+  --color-brand: var(--hd-brand);
+  --color-success: var(--hd-success);
+  --color-warning: var(--hd-warning);
+  --color-warning-soft: var(--hd-warning-soft);
+  --color-warning-line: var(--hd-warning-border);
+  --color-danger: var(--hd-danger);
+  --color-danger-soft: var(--hd-danger-soft);
+  --radius-card: var(--hd-radius-card);
+  --radius-field: var(--hd-radius-field);
+  --radius-chip: var(--hd-radius-chip);
+  --font-sans: var(--hd-font-sans);
+  --font-mono: var(--hd-font-mono);
+}

@@ -1,22 +1,240 @@
 pre {
-  font-weight: lighter;
-  font : 11pt 'Tahoma', sans-serif;
-  /*letter-spacing: 1px;*/
+  margin: 0;
+  font-family: var(--hd-font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--hd-code-value);
   white-space: pre-wrap;
   word-wrap: break-word;
 }
 
-.terminal-close,
-.terminal-close:focus {
-  cursor: pointer;
-  background: transparent;
-  padding: 8px;
+/* Syntax colors (classes come from utils.ts) */
+pre ::ng-deep .tok-key { color: var(--hd-code-key); }
+pre ::ng-deep .tok-string { color: var(--hd-code-value); }
+pre ::ng-deep .tok-literal { color: var(--hd-code-literal); }
+pre ::ng-deep .tok-punct { color: var(--hd-code-punctuation); }
+pre ::ng-deep .tok-warning { color: var(--hd-warning); font-weight: 600; }
+pre ::ng-deep .tok-error { color: var(--hd-danger); font-weight: 600; }
+
+.placeholder,
+.placeholder ::ng-deep span {
+  color: var(--hd-code-placeholder) !important;
+  user-select: none;
+}
+
+/* One result per block, with a copy button on hover */
+
+.entry {
+  position: relative;
+  padding: 2px 0;
+}
+
+.entry + .entry {
+  border-top: 1px dashed var(--hd-border-subtle);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+.entry.csv + .entry.csv {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+/* One-line messages in a row sit closer than results */
+.entry:is(.warning, .error) + .entry:is(.warning, .error) {
+  padding-top: 3px;
+  margin-top: 3px;
+}
+
+/* Centered on the first line of its entry, whatever the entry's top padding (2px, 6px or 0) */
+.entry-copy {
+  --line: calc(12.5px * 1.7);
+  position: absolute;
+  top: calc(2px + (var(--line) - 20px) / 2);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 10px;
+  border-radius: var(--hd-radius-chip);
+  border: 1px solid var(--hd-border);
+  background-color: var(--hd-surface);
+  color: var(--hd-muted);
+  font-size: 12px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.entry:hover .entry-copy,
+.entry-copy:focus-visible {
+  opacity: 1;
+}
+
+.entry + .entry .entry-copy {
+  top: calc(6px + (var(--line) - 20px) / 2);
+}
+
+.entry.csv + .entry.csv .entry-copy {
+  top: calc((var(--line) - 20px) / 2);
+}
+
+.entry-copy:hover {
+  color: var(--hd-text);
+}
+
+/* Header */
+
+/* The pane title in HDWallet Display, like the card titles of the form */
+.pane-title {
+  font-family: var(--hd-font-heading);
+  font-size: 14px;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hd-text);
+}
+
+.pane-button {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+  background-color: var(--hd-surface);
+}
+
+.terminal-close {
+  width: 30px;
+  padding: 0;
 }
 
 .terminal-close:hover {
-  background: rgba(255, 0, 0, 0.75);
+  background-color: var(--hd-danger-soft);
+  color: var(--hd-danger);
 }
 
-.terminal-close:active {
-  background: rgba(255, 0, 0, 0.50);
+.progress {
+  flex: none;
+  height: 2px;
+  background-color: var(--hd-border-subtle);
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: var(--hd-accent);
+  transition: width 0.15s ease;
+}
+
+.jump-latest {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hd-border-strong);
+  background-color: var(--hd-surface);
+  color: var(--hd-text);
+  font-size: 13px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Shell prompt at the end of the output: "$" and a blinking block cursor */
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--hd-font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.prompt-sign {
+  color: var(--hd-accent);
+  font-weight: 600;
+}
+
+.prompt-cursor {
+  width: 8px;
+  height: 15px;
+  background-color: var(--hd-accent);
+  animation: prompt-blink 1.1s steps(1) infinite;
+}
+
+@keyframes prompt-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-cursor { animation: none; }
+}
+
+/* Card view: each result as labelled rows */
+.result-card {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 24px;
+  margin: 0;
+  padding: 12px 14px;
+  padding-right: 80px;
+  border: 1px solid var(--hd-border-subtle);
+  border-radius: var(--hd-radius-field);
+  background-color: var(--hd-surface);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.result-card dt {
+  color: var(--hd-muted);
+}
+
+.result-card dd {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--hd-font-mono);
+  color: var(--hd-code-value);
+  overflow-wrap: anywhere;
+}
+
+.result-card dd.address {
+  color: var(--hd-accent);
+}
+
+.result-card dd.secret {
+  color: var(--hd-warning);
+}
+
+/* CSV results sit back to back as text, but cards need the same gap as JSON ones */
+.cards-view .entry.csv + .entry.csv {
+  border-top: 1px dashed var(--hd-border-subtle);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+/* The copy button sits inside the card, on its first row */
+.cards-view .entry .entry-copy {
+  top: calc(2px + 13px + (var(--line) - 20px) / 2);
+  right: 10px;
+}
+
+.cards-view .entry + .entry .entry-copy {
+  top: calc(6px + 13px + (var(--line) - 20px) / 2);
+}
+
+.cards-view .entry.csv + .entry.csv .entry-copy {
+  top: calc(6px + 13px + (var(--line) - 20px) / 2);
 }

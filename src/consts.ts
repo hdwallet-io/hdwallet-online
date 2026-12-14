@@ -6,20 +6,12 @@ export const publicKeyTypes: string[] = [
   'compressed', 'uncompressed'
 ];
 
-export const wifTypes: string[] = [
-  'wif', 'wif-compressed'
-];
-
 export const addressTypes: string[] = [
   'payment', 'staking'
 ];
 
 export const mnemonicTypes: string[] = [
   'standard', 'segwit', 'standard-2fa', 'segwit-2fa'
-];
-
-export const clients: string[] = [
-  'Algorand', 'BIP39', 'Cardano', 'Electrum-V1', 'Electrum-V2', 'Monero'
 ];
 
 export const modes: string[] = [
@@ -64,42 +56,12 @@ export const derivations: string[] = [
   'Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'CIP1852', 'Electrum', 'Monero', 'HDW'
 ];
 
-export function getAllowedDerivations(hd: string, from: string): string[] {
-  if (['Algorand', 'BIP32', 'BIP141'].includes(hd)) {
-    if (from === 'bip-xpublic-key') {
-      return ['Custom'];
-    } else {
-      return ['Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'CIP1852', 'HDW'];
-    }
-  } else if (hd === 'BIP44') {
-    return ['BIP44'];
-  } else if (hd === 'BIP49') {
-    return ['BIP49'];
-  } else if (hd === 'BIP84') {
-    return ['BIP84'];
-  } else if (hd === 'BIP86') {
-    return ['BIP86'];
-  } else if (hd === 'Cardano') {
-    if (from === 'cardano-xpublic-key') {
-      return ['Custom'];
-    } else {
-      return ['Custom', 'BIP44', 'CIP1852'];
-    }
-  } else if (['Electrum-V1', 'Electrum-V2'].includes(hd)) {
-    return ['Electrum'];
-  } else if (hd === 'Monero') {
-    return ['Monero'];
-  } else {
-    return [];
-  }
-}
-
 export const groupBox: GroupBoxInterface = {
   name: null,
-  color: 'rgba(128, 128, 128, 0.25)',
+  color: 'var(--hd-border)',
   flag: null,
   flags: {
-    warning: 'rgba(221, 125, 10, 0.50)',
-    error: 'rgba(255, 0, 0, 0.50)'
+    warning: 'var(--hd-warning-border)',
+    error: 'var(--hd-danger-border)'
   }
 }

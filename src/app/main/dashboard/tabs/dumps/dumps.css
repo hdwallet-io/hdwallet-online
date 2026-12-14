@@ -1,73 +1,184 @@
+/* Derivation tabs */
+
 .tab-item {
-  color: white;
-  /*transition: background-color 0.3s, color 0.3s;*/
-  border-bottom: 3px solid transparent;
-  cursor: default;
-  padding-bottom: 3px;
-  letter-spacing: 0.03125em;
+  height: 28px;
+  border-radius: var(--hd-radius-chip);
+  color: var(--hd-muted);
+  font-size: 13px;
+  font-family: var(--hd-font-button);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.tab-item:hover,
+.tab-item:hover {
+  color: var(--hd-text);
+  background-color: var(--hd-field);
+}
+
 .tab-item.active {
-  border-bottom: 3px solid #83B9FFFF;
+  color: var(--hd-on-accent);
+  background-color: var(--hd-accent);
 }
 
 .tab-item:disabled,
 fieldset[disabled] .tab-item {
-  color: rgba(255,255,255,0.5);
+  color: var(--hd-disabled);
+  background-color: transparent;
   cursor: not-allowed;
-  pointer-events: none;
-  border-color: transparent;
 }
 
-#hdwDerivation {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
-  overflow-y: scroll;
-  z-index: 1;
-}
+/* Path diagram: m → 44' → 0' → 0' → 0 → 0-10 */
 
-#hdwDerivation::-webkit-scrollbar {
-  display: none;
-}
-
-.arrow-button-left {
-  left: 0;
-  /*-webkit-box-shadow: 0.5px 0 2px 0 rgba(0,0,0,0.75);*/
-  /*-moz-box-shadow: 0.5px 0 2px 0 rgba(0,0,0,0.75);*/
-  /*box-shadow: 0.5px 0 2px 0 rgba(0,0,0,0.75);*/
-}
-
-.arrow-button-right {
-  right: 0;
-  /*-webkit-box-shadow: -0.5px 0 2px 0 rgba(0,0,0,0.75);*/
-  /*-moz-box-shadow: -0.5px 0 2px 0 rgba(0,0,0,0.75);*/
-  /*box-shadow: -0.5px 0 2px 0 rgba(0,0,0,0.75);*/
-}
-
-.arrow-button {
-  position: absolute;
-  top: 50%;
-  height: 35px;
-  width: 24px;
+.path {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: 8px;
+  font-family: var(--hd-font-mono);
+  font-size: 13px;
+}
+
+/* Between the Source and Derivation cards, centred */
+.path-bridge {
   justify-content: center;
+  padding-block: 6px;
+}
+
+.path-node {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  transform: translateY(-50%);
-  background-color: rgb(25, 30, 36);
-  border-radius: 5px;
-  color: white;
+  gap: 5px;
+}
+
+.path-chip {
+  position: relative;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--hd-border);
+  background-color: var(--hd-field);
+  color: var(--hd-text);
+  white-space: nowrap;
+}
+
+button.path-chip {
   cursor: pointer;
-  z-index: 1;
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Hide scrollbars (Webkit + Firefox) */
-.scrollbar-hide {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE 10+ */
+button.path-chip:hover,
+.path-chip.focused {
+  border-color: var(--hd-accent);
+  box-shadow: 0 0 0 3px var(--hd-accent-soft);
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Chrome/Safari/Webkit */
+.path-chip.fixed {
+  color: var(--hd-muted);
+  cursor: help;
+  pointer-events: auto;
+}
+
+.path-chip.fixed:hover {
+  border-color: var(--hd-border);
+  box-shadow: none;
+}
+
+.path-chip.root {
+  color: var(--hd-muted);
+}
+
+.path-chip.range {
+  border-color: var(--hd-accent);
+  background-color: var(--hd-accent);
+  color: var(--hd-on-accent);
+  font-weight: 600;
+}
+
+.path-lock {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 13px;
+  height: 13px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--hd-border-strong);
+  background-color: var(--hd-bg);
+  fill: none;
+  stroke: var(--hd-accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.path-link {
+  width: 14px;
+  height: 1px;
+  margin-top: 16px;
+  background-color: var(--hd-accent);
+  opacity: 0.55;
+}
+
+.path-label {
+  font-family: var(--hd-font-sans);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hd-faint);
+}
+
+/* A key field and its checkbox on one row; the key takes the width, the checkbox sits at the end level with the box */
+.field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.field-row > .field:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Fieldsets are width: 100% globally, so the checkbox must shrink to its label */
+.field-row > .field:last-child {
+  flex: none;
+  width: auto;
+}
+
+/* A Generate button inside the Entropy, Mnemonic, Seed and Passphrase boxes */
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .custom-input.has-action {
+  padding-right: 92px;
+}
+
+.input-action {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: calc(var(--hd-radius-field) - 2px);
+  font-family: var(--hd-font-button);
+  font-size: 12px;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--hd-accent);
+  /* Text only, so it reads as part of the field; a faint tint only on hover and while pressed */
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.input-action:hover,
+.input-action:active {
+  background-color: var(--hd-accent-soft);
 }

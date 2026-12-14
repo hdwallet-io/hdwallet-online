@@ -1,0 +1,76 @@
+<div class="generator" [class.error]="hasError()" role="group" aria-label="BIP38">
+  <div class="generator-head">
+    <span class="generator-title">BIP38</span>
+    <span class="generator-client">Generate</span>
+    <button type="button" class="generator-close" aria-label="Close" (click)="closed.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="generator-row">
+    <fieldset class="field mode">
+      <label class="uppercase">Mode</label>
+      <custom-combobox [customOptions]="modes" [formControl]="mode"></custom-combobox>
+    </fieldset>
+
+    @switch (mode.value) {
+      @case ('encrypt') {
+        <fieldset class="field grow">
+          <label class="uppercase">Passphrase</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. K7#pQ2v!Lm9$xZ" [formControl]="passphrase" autocomplete="off" spellcheck="false">
+        </fieldset>
+        <fieldset class="field grow">
+          <label class="uppercase">WIF</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. L44B5gGEpqEDRS9vVPz7QT35jcBG…" [formControl]="wif" autocomplete="off" spellcheck="false">
+        </fieldset>
+      }
+      @case ('intermediate') {
+        <fieldset class="field grow">
+          <label class="uppercase">Passphrase</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. K7#pQ2v!Lm9$xZ" [formControl]="passphrase" autocomplete="off" spellcheck="false">
+        </fieldset>
+        <!-- Lot and sequence go together, so they wrap as one; clearing both makes a code without them -->
+        <div class="lot-pair">
+          <fieldset class="field">
+            <label class="uppercase">Lot</label>
+            <input type="text" class="custom-input mono" placeholder="100000-999999" [formControl]="lot" autocomplete="off" inputmode="numeric">
+          </fieldset>
+          <fieldset class="field">
+            <label class="uppercase">Sequence</label>
+            <input type="text" class="custom-input mono" placeholder="0-4095" [formControl]="sequence" autocomplete="off" inputmode="numeric">
+          </fieldset>
+        </div>
+      }
+      @case ('new') {
+        <fieldset class="field">
+          <label class="uppercase">Public Key Type</label>
+          <custom-combobox [customOptions]="publicKeyTypes" [formControl]="publicKeyType"></custom-combobox>
+        </fieldset>
+        <!-- The code takes its own row, with Generate beside it -->
+        <div class="row-break"></div>
+        <fieldset class="field grow">
+          <label class="uppercase">Intermediate Code</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. passphraseeX6YjBj1…" [formControl]="intermediateCode" autocomplete="off" spellcheck="false">
+        </fieldset>
+      }
+      @case ('confirm') {
+        <fieldset class="field grow">
+          <label class="uppercase">Passphrase</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. K7#pQ2v!Lm9$xZ" [formControl]="passphrase" autocomplete="off" spellcheck="false">
+        </fieldset>
+        <fieldset class="field grow">
+          <label class="uppercase">Confirmation Code</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. cfrm38…" [formControl]="confirmationCode" autocomplete="off" spellcheck="false">
+        </fieldset>
+      }
+    }
+    <button type="button" class="custom-button-success generator-go" [disabled]="progress() !== null" (click)="generate()">Generate</button>
+  </div>
+
+  @if (progress() !== null) {
+    <!-- scrypt takes a few seconds in a browser -->
+    <div class="bip38-progress" role="progressbar" aria-label="BIP38 progress" [attr.aria-valuenow]="percent()">
+      <div class="bip38-progress-bar" [style.width.%]="progress()! * 100"></div>
+    </div>
+  }
+</div>

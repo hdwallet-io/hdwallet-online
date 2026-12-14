@@ -1,49 +1,27 @@
-<div #donationPage>
-  <div class="flex ml-2 mt-2 mr-9">
-    <div class="flex-none">
-      <div class="flex items-center native-font h-full">
-        <h3 class="uppercase" style="font-size: 18px">Donations</h3>
-      </div>
-    </div>
-    <div class="flex-1">
-      <div class="flex justify-end items-center native-font h-full">
-
-      </div>
-    </div>
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1 pr-10">
+    <h3 class="dialog-title">Donations</h3>
+    <p class="text-xs text-muted">Your donation keeps HDWallet free and maintained. Thank you for your support!</p>
   </div>
 
-  <div class="flex flex-col items-center gap-4 mt-4 mb-2">
-    <div class="qrcode-container">
-      <qrcode
-        [qrdata]="selectedAddress.value"
-        [colorDark]="'#FFFFFF'"
-        [colorLight]="'#191E24FF'"
-        [width]="200"
-        [errorCorrectionLevel]="'M'">
-      </qrcode>
-    </div>
-    <div class="flex w-full max-w-xs gap-2.5">
-      <div class="flex-1">
-        <input #addressInput type="text" class="custom-input my-auto text-center" readonly
-               [value]="selectedTruncatedAddress ? selectedTruncatedAddress : getTruncatedAddress(selectedAddress.value, addressInput.offsetWidth)">
+  <div class="flex flex-col gap-3">
+    @for (item of addresses; track item.address) {
+      <div class="donation-card">
+        <div class="qr">
+          <qrcode [qrdata]="item.address" [width]="132" [margin]="2" [errorCorrectionLevel]="'M'"
+                  [colorDark]="'#0B0F14'" [colorLight]="'#FFFFFF'"></qrcode>
+        </div>
+        <div class="flex flex-col gap-1.5 min-w-0">
+          <span class="text-sm font-semibold">{{ item.networks }}</span>
+          <span class="address mono">{{ item.address }}</span>
+          <span class="text-xs text-muted">{{ item.coins }}</span>
+          <div>
+            <button type="button" class="custom-button copy" (click)="copy(item.address)">
+              {{ copied() === item.address ? 'Copied' : 'Copy address' }}
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="flex-none">
-        <fieldset [disabled]="copyDisable">
-          <button type="button" class="custom-button mt-2" (click)="copyAddress(selectedAddress.value)">{{ copyMessage }}</button>
-        </fieldset>
-      </div>
-    </div>
-    <fieldset class="w-full max-w-xs">
-      <label class="block text-center mb-3 native-font uppercase" style="font-size: 16px;">Cryptocurrency</label>
-      <custom-combobox
-        [customOptions]="addresses"
-        [(customSelectedOption)]="selectedAddress"
-        (customSelectedOptionChange)="onAddressChange($event)">
-      </custom-combobox>
-    </fieldset>
-    <p class="max-w-xs">
-      Your donation empowers our core team to continue our work and grow.
-      Every contribution counts—thank you for your support!
-    </p>
+    }
   </div>
 </div>

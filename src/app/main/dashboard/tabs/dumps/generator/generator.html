@@ -1,0 +1,77 @@
+<div class="generator" [class.error]="hasError()" role="group" [attr.aria-label]="'Generate ' + title().toLowerCase()">
+  <div class="generator-head">
+    <span class="generator-title">{{ title() }}</span>
+    <!-- A passphrase is random characters, whatever the client -->
+    <span class="generator-client">{{ kind() === 'passphrase' ? 'Random' : client() }}</span>
+    <button type="button" class="generator-close" aria-label="Close" (click)="closed.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- The options and the Generate button share one row, wrapping on narrow screens -->
+  <div class="generator-row">
+    @switch (kind()) {
+      @case ('entropy') {
+        <fieldset class="field">
+          <label class="uppercase">Strength</label>
+          <custom-combobox [customOptions]="strengths()" [formControl]="strength"></custom-combobox>
+        </fieldset>
+      }
+      @case ('mnemonic') {
+        <fieldset class="field">
+          <label class="uppercase">From</label>
+          <custom-combobox [customOptions]="froms" [formControl]="from"></custom-combobox>
+        </fieldset>
+        @if (from.value === 'words') {
+          <fieldset class="field">
+            <label class="uppercase">Words</label>
+            <custom-combobox [customOptions]="wordsList()" [formControl]="words"></custom-combobox>
+          </fieldset>
+        }
+        @if (languages().length > 1) {
+          <fieldset class="field">
+            <label class="uppercase">Language</label>
+            <custom-combobox [customOptions]="languages()" [formControl]="language"></custom-combobox>
+          </fieldset>
+        }
+        @if (from.value === 'entropy') {
+          <fieldset class="field grow">
+            <label class="uppercase">Entropy</label>
+            <input type="text" class="custom-input mono" placeholder="e.g. 7f7f7f7f7f7f7f7f…" [formControl]="entropy" autocomplete="off" spellcheck="false">
+          </fieldset>
+        }
+      }
+      @case ('seed') {
+        @if (isElectrumV2()) {
+          <fieldset class="field">
+            <label class="uppercase">Mnemonic Type</label>
+            <custom-combobox [customOptions]="mnemonicTypes" [formControl]="mnemonicType"></custom-combobox>
+          </fieldset>
+        }
+        <fieldset class="field grow">
+          <label class="uppercase">Mnemonic</label>
+          <input type="text" class="custom-input mono" placeholder="e.g. abandon ability able about …" [formControl]="mnemonic" autocomplete="off" spellcheck="false">
+        </fieldset>
+        @if (hasSeedPassphrase()) {
+          <fieldset class="field grow">
+            <label class="uppercase">Passphrase<span class="label-optional">Optional</span></label>
+            <input type="text" class="custom-input mono" placeholder="e.g. K7#pQ2v!Lm9$xZ" [formControl]="passphrase" autocomplete="off" spellcheck="false">
+          </fieldset>
+        }
+      }
+      @case ('passphrase') {
+        <div class="generator-checks">
+          <label class="custom-checkbox gap-2"><input type="checkbox" [formControl]="upperCase"><span>Upper case</span></label>
+          <label class="custom-checkbox gap-2"><input type="checkbox" [formControl]="numbers"><span>Numbers</span></label>
+          <label class="custom-checkbox gap-2"><input type="checkbox" [formControl]="lowerCase"><span>Lower case</span></label>
+          <label class="custom-checkbox gap-2"><input type="checkbox" [formControl]="symbols"><span>Symbols</span></label>
+        </div>
+        <fieldset class="field">
+          <label class="uppercase">Length</label>
+          <input type="text" class="custom-input" [formControl]="length" autocomplete="off">
+        </fieldset>
+      }
+    }
+    <button type="button" class="custom-button-success generator-go" (click)="generate()">Generate</button>
+  </div>
+</div>

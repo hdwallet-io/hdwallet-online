@@ -1,0 +1,99 @@
+/* Two cards side by side, one per row when the form is narrow */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--hd-border-subtle);
+  border-radius: var(--hd-radius-card);
+  background-color: var(--hd-surface);
+}
+
+.card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-name a {
+  color: var(--hd-accent);
+}
+
+.new {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--hd-accent);
+  background-color: var(--hd-accent-soft);
+}
+
+.card-language {
+  font-size: 12px;
+  color: var(--hd-muted);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--hd-border-subtle);
+  border-radius: var(--hd-radius-chip);
+  background-color: var(--hd-field);
+  color: var(--hd-text);
+  font-family: var(--hd-font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: border-color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--hd-accent);
+}
+
+.chip svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--hd-muted);
+}
+
+.card-links {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.card-links a {
+  color: var(--hd-accent);
+}
+
+.card-links a:hover,
+.card-name a:hover {
+  text-decoration: underline;
+}

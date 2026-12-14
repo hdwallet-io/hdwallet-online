@@ -1,14 +1,31 @@
-.qrcode-container {
-  display: inline-block;
-  border-radius: 5px;
-  overflow: hidden;
-  width: 200px;
-  height: 200px;
+.donation-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: var(--hd-radius-card);
+  border: 1px solid var(--hd-border);
+  background-color: var(--hd-field);
 }
 
-p {
-  text-wrap: wrap;
-  margin: 0 16px;
-  color: #dddddd;
-  font-size: 14px;
+/* QR codes stay black on white in every theme so all scanners read them */
+.qr {
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--hd-radius-field);
+  background-color: #FFFFFF;
+  line-height: 0;
+}
+
+.address {
+  font-size: 12.5px;
+  color: var(--hd-text);
+  word-break: break-all;
+}
+
+.copy {
+  height: 30px;
+  margin-top: 4px;
+  font-size: 12px;
+  background-color: var(--hd-surface);
 }

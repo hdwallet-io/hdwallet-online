@@ -24,7 +24,9 @@ export function toTitleCase(data: string, searchValue?: RegExp, replaceValue?: s
   return searchValue && replaceValue ? titleCase.replace(searchValue, replaceValue) : titleCase;
 }
 
-export function toBoolean(value: string): boolean {
+/** Reads a stored flag; a missing value (e.g. right after Reset) counts as false. */
+export function toBoolean(value: string | null | undefined): boolean {
+  if (value === null || value === undefined) { return false; }
   if (['true', true, '1', 1].includes(value)) { return true; }
   else if (['false', false, '0', 0].includes(value)) { return false; }
   throw new Error('Invalid boolean data');
@@ -52,61 +54,61 @@ export function replaceHyphen2Underscore(dictionary: DictionaryInterface): Dicti
   return resultDictionary;
 }
 
-export function syntaxJSONHighlight(
-  data: any, key: string = '#83b9ff', valueFirst: string = '#ffffff', valueSecond: string = '#FFA500'
-): string {
-  if (typeof data !== 'string') {
-    data = JSON.stringify(data, undefined, 2);
-  }
-  data = data.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return data.replace(
-    /("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false|null)\b|\b\d+(\.\d+)?\b|[{}[\],:]/g,
-    function (match: string, p1: string, p2: string, p3: string): string {
-      let style: string = '';
+/** Escapes text for safe use inside HTML. Everything shown in the output pane goes through this. */
+export function escapeHTML(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
-      if (p1 && p3) {
-        return `<code style="color: ${key};">${p1}</code><code style="color: ${valueFirst};">:</code>`;
-      } else if (p1) {
-        style = `color: ${valueFirst};`;
-        return `<code style="${style}">${p1}</code>`;
-      } else if (/true|false/.test(match)) {
-        style = `color: ${valueSecond};`;
-      } else if (/null/.test(match)) {
-        style = `color: ${valueSecond};`;
-      } else if (/\b\d+(\.\d+)?\b/.test(match)) {
-        style = `color: ${valueSecond};`;
-      } else if (/[{}[\],:]/.test(match)) {
-        style = `color: ${valueFirst};`;
-      }
-      return `<code style="${style}">${match}</code>`;
+/**
+ * Pretty-prints JSON with 2-space indents, but lists the items of an array of plain numbers (path
+ * indexes) on one line inside the brackets:
+ *   "indexes": [
+ *     2147483648, 1, 3
+ *   ]
+ * Only arrays spread over lines are joined, and JSON strings never hold a raw line break, so text
+ * inside strings is left alone.
+ */
+export function stringifyJSON(data: any): string {
+  const json: string = JSON.stringify(data, undefined, 2) ?? 'null';
+  return json.replace(
+    /\[\n( *)(-?\d+(?:\.\d+)?(?:,\n *-?\d+(?:\.\d+)?)*)\n( *)\]/g,
+    (_: string, indent: string, items: string, closing: string): string =>
+      `[\n${indent}${items.split(',').map((item: string) => item.trim()).join(', ')}\n${closing}]`
+  );
+}
+
+/**
+ * Colors JSON for the output pane with token classes (`tok-key`, `tok-string`,
+ * `tok-literal`, `tok-punct`) styled from the theme. Every token is escaped as
+ * it is wrapped, and only whitespace is left between tokens.
+ */
+export function syntaxJSONHighlight(data: any): string {
+  const json: string = stringifyJSON(data);
+  return json.replace(
+    /("(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[{}[\],:]/g,
+    (match: string, quoted?: string, colon?: string): string => {
+      if (quoted && colon) return `<span class="tok-key">${escapeHTML(quoted)}</span><span class="tok-punct">:</span>`;
+      if (quoted) return `<span class="tok-string">${escapeHTML(quoted)}</span>`;
+      if (/^[{}[\],:]$/.test(match)) return `<span class="tok-punct">${match}</span>`;
+      return `<span class="tok-literal">${match}</span>`;
     }
   );
 }
 
-export function syntaxCSVHighlight(data: any): string {
-  let result: string = '';
-  const pathRegex = /^m(\/(\d+(-\d+)?'?)?)+$/;
-  function applyStyle(value: any): string {
-    if (typeof value === 'string') {
-      if (pathRegex.test(value)) {
-        return `<code style="color: #83b9ff; letter-spacing: 0">${value}</code>`;
-      } else {
-        return `<code style="color: #ffffff;">${value}</code>`;
-      }
-    } else if (typeof value === 'number') {
-      return `<code style="color: #FFA500;">${value}</code>`;
-    } else if (typeof value === 'boolean') {
-      return `<code style="color: #FFA500;">${value}</code>`;
-    } else if (value === null || value === 'null') {
-      return `<code style="color: #FFA500;">null</code>`;
-    } else if (Array.isArray(value) || typeof value === 'object') {
-      return `<span>${syntaxJSONHighlight(value).replace(/\s+/g, ' ')}</span>`;
-    } else {
-      return String(value);
+/** Colors one CSV row (an object of columns) for the output pane; cells are joined with `, `. */
+export function syntaxCSVHighlight(row: any): string {
+  const path = /^m(\/(\d+(-\d+)?'?)?)+$/;
+  return Object.values(row).map((cell: any): string => {
+    if (typeof cell === 'string') {
+      return `<span class="${path.test(cell) ? 'tok-key' : 'tok-string'}">${escapeHTML(cell)}</span>`;
     }
-  }
-  result = Object.values(data).map(cell => applyStyle(cell)).join(', ');
-  return result;
+    if (cell === null || ['number', 'boolean'].includes(typeof cell)) {
+      return `<span class="tok-literal">${escapeHTML(cell)}</span>`;
+    }
+    return syntaxJSONHighlight(cell).replace(/\s+/g, ' ');
+  }).join('<span class="tok-punct">, </span>');
 }
 
 export function convertToWords(value: number): string {
@@ -163,11 +165,20 @@ export function generatePassphrase(
   if (numbers) charset += '0123456789';
   if (characters) charset += '!@#$%^&*()_+[]{}|`~;:,.<>?-=<>"';
 
-  return !charset ? ' '.repeat(length) : Array.from(
-    { length }, () => charset[Math.floor(
-      Math.random() * charset.length
-    )]
-  ).join('');
+  return !charset ? ' '.repeat(length) : Array.from({ length }, () => charset[randomIndex(charset.length)]).join('');
+}
+
+/**
+ * A uniformly random index below `size` from the browser's cryptographic generator.
+ * Values from the uneven tail of the 32-bit range are redrawn so no character is favored.
+ */
+export function randomIndex(size: number): number {
+  const limit = Math.floor(0x100000000 / size) * size;
+  const buffer = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+  return buffer[0] % size;
 }
 
 export function getDateTimeStamp(): string {
@@ -182,7 +193,7 @@ export function getDateTimeStamp(): string {
 }
 
 export function saveAsJSON(data: DictionaryInterface[], name: string): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const blob = new Blob([stringifyJSON(data)], { type: 'application/json' });
   const url: string = window.URL.createObjectURL(blob);
   const a: HTMLAnchorElement = document.createElement('a');
   a.href = url;

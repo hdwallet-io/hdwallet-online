@@ -5,7 +5,18 @@
   <title>Online - HDWallet Generator</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>
+    // Apply the saved theme before the first paint, so the page does not flash the default one
+    try {
+      var theme = (JSON.parse(localStorage.getItem('settings') || '{}').theme) || 'obsidian';
+      if (theme === 'system') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'obsidian';
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-1DXD5QC3G4"></script>
   <script>
@@ -13,7 +24,9 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-1DXD5QC3G4');
+    // Shared links can carry mnemonics and keys in the query string, so only the path is ever reported
+    gtag('set', { page_location: location.origin + location.pathname });
+    gtag('config', 'G-1DXD5QC3G4', { page_location: location.origin + location.pathname });
   </script>
 </head>
 <style>
@@ -36,7 +49,7 @@
     border-radius: 50%;
     display: inline-block;
     position: relative;
-    background: linear-gradient(0deg, rgba(131, 185, 255, 0.2) 33%, #83B9FF 100%);
+    background: linear-gradient(0deg, transparent 33%, var(--hd-accent, #83B9FF) 100%);
     box-sizing: border-box;
     animation: rotation 1s linear infinite;
   }
@@ -51,7 +64,7 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: #000000;
+    background: var(--hd-bg, #0B0F14);
   }
 
   @keyframes rotation {
@@ -67,7 +80,7 @@
     opacity: 1;
   }
 </style>
-<body>
+<body style="background-color: var(--hd-bg, #0B0F14); margin: 0">
   <div id="splash-screen">
     <div class="splash-spinner"></div>
   </div>

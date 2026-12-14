@@ -6,6 +6,7 @@ import {
   forwardRef,
   HostListener,
   Input,
+  OnChanges,
   OnDestroy,
   OnInit,
   Output,
@@ -35,7 +36,7 @@ import { ComboboxInterface } from '../../../interfaces';
   templateUrl: './custom-combobox.html',
   styleUrl: './custom-combobox.css'
 })
-export class CustomComboboxComponent implements OnInit, ControlValueAccessor, AfterViewInit, OnDestroy {
+export class CustomComboboxComponent implements OnInit, OnChanges, ControlValueAccessor, AfterViewInit, OnDestroy {
 
   searchTimeout: any;
   isOpen: boolean = false;
@@ -87,14 +88,25 @@ export class CustomComboboxComponent implements OnInit, ControlValueAccessor, Af
     this.onTouched = fn;
   }
 
+  /** Last value written by the form; kept so the label can be resolved again when the options change. */
+  private value: any = undefined;
+
   writeValue(value: any): void {
-    this.customSelectedOption = this.customOptions.find(
-      (item: ComboboxInterface) => item.value === value
-    ) || null;
+    this.value = value;
+    this.resolveSelectedOption();
   }
 
   ngOnChanges() {
     this.options = [...this.customOptions];
+    if (this.value !== undefined) {
+      this.resolveSelectedOption();
+    }
+  }
+
+  private resolveSelectedOption(): void {
+    this.customSelectedOption = this.customOptions.find(
+      (item: ComboboxInterface) => item.value === this.value
+    ) || null;
   }
 
   ngAfterViewInit() {
@@ -127,6 +139,7 @@ export class CustomComboboxComponent implements OnInit, ControlValueAccessor, Af
     this.isOpen = false;
     this.searchTerm = '';
     this.activeIndex = -1;
+    this.value = option.value;
     this.onChange(option.value);
     this.onTouched();
   }
@@ -176,6 +189,7 @@ export class CustomComboboxComponent implements OnInit, ControlValueAccessor, Af
       let newIndex = (currentIndex + direction + this.options.length) % this.options.length;
       this.customSelectedOption = this.options[newIndex];
       this.customSelectedOptionChange.emit(this.customSelectedOption);
+      this.value = this.customSelectedOption.value;
       this.onChange(this.customSelectedOption.value);
       this.onTouched();
       setTimeout(() => {

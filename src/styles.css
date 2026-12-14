@@ -1,352 +1,499 @@
 @import "tailwindcss";
-/*@tailwind base;*/
-/*@tailwind components;*/
-@tailwind utilities;
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+/* Fonts of the other themes; a browser only downloads them when a theme uses them */
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/fira-code";
+@import "./theme.css";
 
-body {
-  background-color: black;
-}
-
-button:focus {
-  outline: none;
-  border: none;
-  box-shadow: none;
+/* HDWallet's own faces, drawn from the logo's WALLET lettering (uppercase only) */
+@font-face {
+  font-family: 'HDWallet UI';
+  src: url('/fonts/HDWalletUI-Regular.woff2') format('woff2');
+  font-display: swap;
 }
 
 @font-face {
-  font-family: 'HDWallet';
-  src: url("../public/font/HDWallet.ttf") format("truetype");
+  font-family: 'HDWallet Display';
+  src: url('/fonts/HDWalletDisplay-Regular.woff2') format('woff2');
+  font-display: swap;
 }
 
-.native-font {
-  font: 10pt "HDWallet";
-  font-weight: lighter;
-  font-size: 15px;
-  letter-spacing: 0.03125em;
-  color: rgb(255, 255, 255);
-  background-color: transparent;
-}
-
-.default-font {
-  font: 10pt 'Tahoma', sans-serif;
-  letter-spacing: 1px;
-  color: rgb(255, 255, 255);
-  background-color: transparent;
-}
-
-.description-font {
-  font: 9pt 'Tahoma', sans-serif;
-  letter-spacing: 1px;
-  color: rgba(236, 240, 241, 0.5);
-  background-color: transparent;
-  font-weight: lighter;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
-  padding-bottom: 10px;
-}
-
-.custom-groupbox {
-  padding: 5px 10px 10px 10px;
-  border-radius: 5px;
-  background-color: rgb(16, 21, 27);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  font: 11pt "HDWallet";
-}
-
-.custom-groupbox3 {
-  padding: 5px 10px 10px 10px;
-  border-radius: 5px;
-  background-color: rgb(16, 21, 27);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  margin-top: 1ex;
-  font: 11pt "HDWallet";
-}
-
-.custom-groupbox2 {
-  padding: 10px;
-  border-radius: 5px;
-  background-color: rgb(16, 21, 27);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  margin-top: 1ex;
-  font: 11pt "HDWallet";
-}
-
-.custom-button {
-  font: 10pt "HDWallet";
-  font-weight: normal;
-  letter-spacing: 0.03125em;
-  background-color: rgb(25, 30, 36);
-  color: rgb(255, 255, 255);
-  border-radius: 5px;
-  padding: 5px 10px;
-  height: 35px;
-}
-
-.custom-button:active {
-  background-color: rgba(25, 30, 36, 0.5);
-}
-
-fieldset[disabled] .custom-button,
-.custom-button:hover {
-  /*background-color: rgba(25, 30, 36, 0.7);*/
-}
-
-fieldset[disabled] img {
-  opacity: 0.5;
-}
-
-.custom-button-success {
-  font: 10pt "HDWallet";
-  font-weight: normal;
-  letter-spacing: 0.03125em;
-  background-color: rgb(16, 129, 80); /* success green */
-  color: rgb(255, 255, 255);
-  border-radius: 5px;
-  padding: 5px 10px;
-  height: 35px;
-}
-
-.custom-button-success:active {
-  background-color: rgba(16, 129, 80);
-}
-
-.custom-button-success:hover {
-  background-color: rgba(16, 129, 80, 0.75);
-}
-
-fieldset[disabled] .custom-button-success {
-  background-color: rgba(16, 129, 80, 0.7);
-  cursor: not-allowed;
-}
-
-.custom-button-warning {
-  font: 10pt "HDWallet";
-  font-weight: normal;
-  letter-spacing: 0.03125em;
-  background-color: rgb(221, 125, 10); /* warning orange */
-  color: rgb(255, 255, 255);
-  border-radius: 5px;
-  padding: 5px 10px;
-  height: 35px;
-}
-
-.custom-button-warning:active {
-  background-color: rgba(221, 125, 10);
-}
-
-.custom-button-warning:hover {
-  background-color: rgba(221, 125, 10, 0.75);
-}
-
-fieldset[disabled] .custom-button-warning {
-  background-color: rgba(221, 125, 10, 0.7);
-  cursor: not-allowed;
-}
-
-.custom-button-error {
-  font: 10pt "HDWallet";
-  font-weight: normal;
-  letter-spacing: 0.03125em;
-  background-color: rgb(180, 46, 49); /* error red */
-  color: rgb(255, 255, 255);
-  border-radius: 5px;
-  padding: 5px 10px;
-  height: 35px;
-}
-
-.custom-button-error:active {
-  background-color: rgba(180, 46, 49); /* slightly darker on press */
-}
-
-.custom-button-error:hover {
-  background-color: rgba(180, 46, 49, 0.75); /* hover */
-}
-
-fieldset[disabled] .custom-button-error {
-  background-color: rgba(180, 46, 49, 0.7);
-  cursor: not-allowed;
-}
-
-.form-element {
-  margin-bottom: 15px;
-  margin-top: 8px;
-}
-
-legend {
-  color: white;
-  letter-spacing: 0.03125em;
-}
-
-label {
-  font-size: 14px;
-  color: white;
-  letter-spacing: 0.03125em;
-}
-select {
-  margin-top: 10px;
-}
-input {
-  -webkit-appearance: none;
-  appearance: none;
-  margin-top: 8px;
-}
-
-.custom-input {
-  -webkit-appearance: none;
-  background-color: rgb(25, 30, 36);
-  border-radius: 5px;
-  color: rgb(255, 255, 255);
-  padding: 5px 10px;
-  height: 35px;
-  selection-color: #000000;
-  selection-background-color: #83b9ff;
-  border: none;
-  outline: none;
-  font : 10pt 'Tahoma', sans-serif;
-  letter-spacing: 1px;
-  width: 100%;
-}
-
-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.custom-radio {
-  display: flex;
-  align-items: center;
-  color: white;
-  letter-spacing: 1px;
-  font : 10pt 'Tahoma', sans-serif;
-}
-
-.custom-radio[type="radio"] {
-  appearance: none;
-  background-color: rgb(25, 30, 36);
-  width: 16px;
-  height: 16px;
-  border-radius: 10px;
-  display: inline-block;
-  position: relative;
-  cursor: pointer;
-  border-color: rgba(163, 159, 159, 0.25);
-}
-
-.custom-radio[type="radio"]:hover {
-  background-color: rgba(25, 30, 36, 1);
-}
-
-.custom-radio[type="radio"]:checked {
-  background-color: #83b9ff;
-}
-
-.custom-radio[type="radio"]:disabled,
-fieldset[disabled] .custom-radio[type="radio"]:disabled {
-  background-color: rgb(103, 103, 103);
-}
-
-.custom-checkbox {
-  display: flex;
-  align-items: center;
-  color: white;
-  letter-spacing: 1px;
-  font : 10pt 'Tahoma', sans-serif;
-}
-
-.custom-checkbox input[type="checkbox"] {
-  appearance: none;
-  background-color: rgb(25, 30, 36);
-  width: 16px;
-  height: 16px;
-  border-radius: 2px;
-  margin-top: auto;
-  margin-bottom: auto;
-  display: inline-block;
-  position: relative;
-  cursor: pointer;
-  flex-shrink: 0;
-  overflow: visible;
-}
-
-.custom-checkbox input[type="checkbox"]:hover {
-  background-color: rgba(25, 30, 36, 1);
-}
-
-.custom-checkbox input[type="checkbox"]:checked {
-  background-color: #83b9ff;
-}
-
-input[type="checkbox"]:disabled,
-fieldset[disabled] input[type="checkbox"]:disabled {
-  background-color: rgb(103, 103, 103);
-}
-
-fieldset {
-  display: block;
-  border: none; /* Remove the default border */
-  padding: 0; /* Remove default padding */
-  margin: 0; /* Remove default margin */
-  width: 100%; /* Ensure full width */
-  box-sizing: border-box; /* Include padding and border in width calculation */
-  min-inline-size: auto;
-}
-
-fieldset[disabled],
-fieldset[disabled] * {
-  color: rgba(255, 255, 255, 0.4);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-fieldset[disabled] svg {
-  fill: rgba(255, 255, 255, 0.5);
-}
-
-input:disabled,
-fieldset[disabled] input {
-  color: rgba(255, 255, 255, 0.5);
-  background-color: rgba(25, 30, 36, 0.7);
-  opacity: 1 !important;
-}
-
-fieldset[disabled] input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-@supports (-webkit-appearance: none) {
-  ::-webkit-scrollbar {
-      width: 8px;
+/* Global rules live in the components layer so Tailwind utilities on an element always win */
+@layer components {
+  html,
+  body {
+    background-color: var(--hd-bg);
+    color: var(--hd-text);
+    font-family: var(--hd-font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 
-  ::-webkit-scrollbar-track {
-      background: transparent;
-      border-radius: 0;
+  /* The theme's page background, with its grid or glows when it has them */
+  .page-bg {
+    background-color: var(--hd-bg);
+    background-image: var(--hd-bg-image);
+    background-size: var(--hd-bg-size);
+    background-attachment: local;
   }
 
-  ::-webkit-scrollbar-thumb {
-      background-color: rgba(131, 185, 255, 0.75);
-      border-radius: 0;
-      margin-right: 2px;
-      height: 55px;
+  a {
+    color: var(--hd-accent);
   }
-}
 
-@-moz-document url-prefix() {
-    html * {
-        scrollbar-width: thin;
-        scrollbar-color: rgba(131, 185, 255, 0.75) transparent;
-        -ms-overflow-style: none;
-    }
+  a:hover {
+    color: var(--hd-accent-hover);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--hd-accent);
+    outline-offset: 2px;
+  }
+
+  /* Typography */
+
+  .native-font {
+    font-family: var(--hd-font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--hd-text);
+    background-color: transparent;
+  }
+
+  .default-font {
+    font-family: var(--hd-font-sans);
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--hd-text);
+    background-color: transparent;
+  }
+
+  .description-font {
+    font-family: var(--hd-font-sans);
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--hd-muted);
+    background-color: transparent;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hd-border-subtle);
+  }
+
+  .mono {
+    font-family: var(--hd-font-mono);
+  }
+
+  /* Cards */
+
+  .custom-groupbox,
+  .custom-groupbox2,
+  .custom-groupbox3 {
+    padding: 14px 16px 16px 16px;
+    border-radius: var(--hd-radius-card);
+    background-color: var(--hd-surface);
+    border: 1px solid var(--hd-border);
+    font-family: var(--hd-font-sans);
+    font-size: 14px;
+  }
+
+  .custom-groupbox2,
+  .custom-groupbox3 {
+    margin-top: 1ex;
+  }
+
+  /* Fieldset legends sit inside the card as its title instead of on the border */
+  .custom-groupbox > legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--hd-text);
+  }
+
+  .custom-groupbox > legend + * {
+    clear: both;
+  }
+
+  /* Buttons */
+
+  /* Labels set in the button face: uppercase, one weight, never synthesized bold */
+  .button-label,
+  .custom-button,
+  .custom-button-success,
+  .custom-button-warning,
+  .custom-button-error {
+    font-family: var(--hd-font-button);
+    font-weight: 400;
+    font-synthesis: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .custom-button,
+  .custom-button-success,
+  .custom-button-warning,
+  .custom-button-error {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--hd-radius-field);
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .custom-button {
+    background-color: var(--hd-field);
+    color: var(--hd-text);
+  }
+
+  .custom-button:hover {
+    background-color: var(--hd-field-hover);
+  }
+
+  .custom-button:active {
+    opacity: 0.8;
+  }
+
+  /* Primary action (Generate) */
+  .custom-button-success {
+    background-color: var(--hd-accent);
+    color: var(--hd-on-accent);
+  }
+
+  .custom-button-success:hover {
+    background-color: var(--hd-accent-hover);
+  }
+
+  .custom-button-success:active {
+    opacity: 0.85;
+  }
+
+  .custom-button-warning {
+    background-color: var(--hd-warning);
+    color: var(--hd-on-accent);
+  }
+
+  .custom-button-warning:hover,
+  .custom-button-error:hover {
+    opacity: 0.85;
+  }
+
+  .custom-button-error {
+    background-color: var(--hd-danger);
+    color: var(--hd-on-accent);
+  }
+
+  fieldset[disabled] .custom-button,
+  fieldset[disabled] .custom-button-success,
+  fieldset[disabled] .custom-button-warning,
+  fieldset[disabled] .custom-button-error {
+    background-color: var(--hd-field);
+    color: var(--hd-disabled);
+    cursor: not-allowed;
+  }
+
+  fieldset[disabled] img {
+    opacity: 0.5;
+  }
+
+  /* Form controls */
+
+  /* A labelled input: label on top, control below */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .field input {
+    margin-top: 0;
+  }
+
+  .field input[type="checkbox"] {
+    margin: 0;
+  }
+
+  .form-element {
+    margin-bottom: 15px;
+    margin-top: 8px;
+  }
+
+  legend {
+    color: var(--hd-text);
+  }
+
+  label {
+    font-family: var(--hd-font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--hd-muted);
+  }
+
+  /* "Optional" beside a field's label, quieter than the label itself */
+  .label-optional {
+    margin-left: 6px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--hd-faint);
+  }
+
+  select {
+    margin-top: 10px;
+  }
+
+  input {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-top: 6px;
+  }
+
+  .custom-input {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--hd-radius-field);
+    border: 1px solid var(--hd-border-subtle);
+    outline: none;
+    background-color: var(--hd-field);
+    color: var(--hd-text);
+    font-family: var(--hd-font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0;
+    transition: border-color 0.15s ease;
+  }
+
+  .custom-input:hover {
+    border-color: var(--hd-border);
+  }
+
+  .custom-input:focus {
+    border-color: var(--hd-accent);
+  }
+
+  /* A value that cannot be right stays outlined, even while hovered or typed in */
+  .custom-input.invalid,
+  .custom-input.invalid:hover,
+  .custom-input.invalid:focus {
+    border-color: var(--hd-danger-border);
+  }
+
+  input::placeholder {
+    color: var(--hd-faint);
+    font-family: var(--hd-font-sans);
+  }
+
+  .custom-radio,
+  .custom-checkbox {
+    display: flex;
+    align-items: center;
+    color: var(--hd-text);
+    font-family: var(--hd-font-sans);
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .custom-radio[type="radio"],
+  .custom-checkbox input[type="checkbox"] {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    background-color: var(--hd-field);
+    border: 1px solid var(--hd-border);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .custom-radio[type="radio"] {
+    border-radius: 999px;
+  }
+
+  .custom-checkbox input[type="checkbox"] {
+    border-radius: 4px;
+    margin-top: auto;
+    margin-bottom: auto;
+    overflow: visible;
+  }
+
+  .custom-radio[type="radio"]:hover,
+  .custom-checkbox input[type="checkbox"]:hover {
+    border-color: var(--hd-border-strong);
+  }
+
+  .custom-radio[type="radio"]:checked {
+    background-color: var(--hd-accent);
+    border-color: var(--hd-accent);
+    box-shadow: inset 0 0 0 3px var(--hd-field);
+  }
+
+  .custom-checkbox input[type="checkbox"]:checked {
+    background-color: var(--hd-accent);
+    border-color: var(--hd-accent);
+  }
+
+  /* The tick is drawn in the theme's on-accent color */
+  .custom-checkbox input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 1.5px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--hd-on-accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .custom-radio[type="radio"]:disabled,
+  fieldset[disabled] .custom-radio[type="radio"]:disabled,
+  input[type="checkbox"]:disabled,
+  fieldset[disabled] input[type="checkbox"]:disabled {
+    background-color: var(--hd-field);
+    border-color: var(--hd-border-subtle);
+    background-image: none;
+    box-shadow: none;
+  }
+
+  /* Disabled state */
+
+  fieldset {
+    display: block;
+    border: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    min-inline-size: auto;
+  }
+
+  fieldset[disabled],
+  fieldset[disabled] * {
+    color: var(--hd-disabled);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  fieldset[disabled] svg {
+    fill: var(--hd-disabled);
+  }
+
+  input:disabled,
+  fieldset[disabled] input {
+    color: var(--hd-disabled);
+    background-color: var(--hd-field);
+    border-color: var(--hd-border-subtle);
+    opacity: 0.7 !important;
+  }
+
+  fieldset[disabled] input::placeholder {
+    color: var(--hd-disabled);
+  }
+
+  /* Scrollbars and selection */
+
+  @supports (-webkit-appearance: none) {
     ::-webkit-scrollbar {
-        display: none;
+      width: 8px;
+      height: 8px;
     }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--hd-border-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--hd-accent);
+    }
+  }
+
+  @-moz-document url-prefix() {
+    html * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--hd-border-strong) transparent;
+    }
+  }
+
+  ::selection {
+    background-color: var(--hd-accent);
+    color: var(--hd-on-accent);
+  }
 }
 
-::selection {
-  background-color: #83b9ff;
-  color: #000000;
+/* Until the disclaimer is accepted, the accent parts of the form take the theme's disabled
+   colour like its fields. Outside the layer so it wins over the component styles that colour them. */
+fieldset[disabled] :is(.step-card-number, .step-card-title, .step-card-subtitle, .input-action, .tab-item, .path-chip, .path-label,
+    .card-name a, .new, .card-language, .chip, .card-links a) {
+  color: var(--hd-disabled) !important;
 }
 
-::-moz-selection {
-  background-color: #83b9ff;
-  color: #000000;
+fieldset[disabled] :is(.step-card-number, .path-chip, .chip, .new) {
+  background-color: var(--hd-field) !important;
+  border-color: var(--hd-border-subtle) !important;
+  box-shadow: none !important;
 }
 
+fieldset[disabled] .path-lock {
+  stroke: var(--hd-disabled) !important;
+}
+
+fieldset[disabled] .chip svg {
+  fill: var(--hd-disabled) !important;
+}
+
+fieldset[disabled] .path-link {
+  background-color: var(--hd-disabled) !important;
+}
+
+/* Mainnet is all square edges: switches and checkboxes too */
+[data-theme="mainnet"] :is(.switch, .switch-thumb, .custom-checkbox input[type="checkbox"], input[type="checkbox"]) {
+  border-radius: 0 !important;
+}
+
+/* Dialog titles (Settings, Donations, Share) in the HDWallet Display font, in every theme */
+.dialog-title {
+  font-family: 'HDWallet Display', var(--hd-font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--hd-text);
+}
