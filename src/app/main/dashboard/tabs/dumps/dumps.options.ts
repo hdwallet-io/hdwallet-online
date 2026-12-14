@@ -204,6 +204,20 @@ export function defaultInclude(hd: string, symbol: string): string {
 }
 
 /** Options of any select field, used both to render it and to validate URL values. */
+/**
+ * Presets of the Custom path, with "Default" first after Custom: the coin's own path,
+ * e.g. m/44'/0'/0'/0/0 for Bitcoin or m/44'/501'/0'/0' for Solana.
+ */
+export function customClientOptions(symbol: string): ComboboxInterface[] {
+  const options = customClients.map(pair);
+  try {
+    // Every coin has DEFAULT_PATH, but core's base class does not declare it
+    const path = (getCryptocurrency(symbol) as { DEFAULT_PATH?: string }).DEFAULT_PATH;
+    if (path) options.splice(1, 0, { name: 'Default', value: path });
+  } catch { /* an unknown coin keeps the fixed presets */ }
+  return options;
+}
+
 export function selectOptions(key: FieldKey, state: DumpsState): ComboboxInterface[] {
   switch (key) {
     case 'ecc': return eccOptions();
@@ -221,7 +235,7 @@ export function selectOptions(key: FieldKey, state: DumpsState): ComboboxInterfa
     case 'derivation': return derivationOptions(state.hd, state.from).map((item: string) => option(item));
     case 'change': return changes.map(pair);
     case 'role': return roles.map(pair);
-    case 'customClient': return customClients.map(pair);
+    case 'customClient': return customClientOptions(state.symbol);
     case 'format': return formats.map((item: string) => option(item, toUpperCase(item)));
     default: return [];
   }

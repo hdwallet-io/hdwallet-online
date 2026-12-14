@@ -18,7 +18,7 @@ import { ECCS } from '@hdwallet/core/eccs';
 import { ENTROPIES } from '@hdwallet/core/entropies';
 import { HDS } from '@hdwallet/core/hds';
 import { MNEMONICS } from '@hdwallet/core/mnemonics';
-import { SEEDS } from '@hdwallet/core/seeds';
+import { BIP39Seed, SEEDS } from '@hdwallet/core/seeds';
 
 import { DictionaryInterface, DumpsInterface } from '../../../../../interfaces';
 import { isIncorrectPassphrase, runBIP38 } from '../../../../services/bip38/bip38.client';
@@ -27,6 +27,30 @@ import { findSource } from './dumps.sources';
 
 /** One level of a derivation path: `[index, hardened]`, or `[start, end, hardened]` for a range. */
 export type PathLevel = [number, boolean] | [number, number, boolean];
+
+/** A fixed seed (BIP32 test vector 1), so the example keys never change. */
+const EXAMPLE_SEED: string = '000102030405060708090a0b0c0d0e0f';
+
+/**
+ * The start of a real extended key for the coin, network and semantic chosen, as an example
+ * (xprv for P2PKH, yprv for P2WPKH-in-P2SH, zprv for P2WPKH, dgpv for Dogecoin, ...).
+ * Null where it cannot be made, so the field keeps its default example.
+ */
+export function exampleXKey(data: DumpsInterface, kind: 'private' | 'public'): string | null {
+  try {
+    const hdwallet = new HDWallet(getCryptocurrency(data.symbol), {
+      ecc: ECCS.getECCClass(data.ecc),
+      hd: HDS.getHDClass(data.hd),
+      network: data.network,
+      semantic: data.semantic ?? undefined
+    }).fromSeed(new BIP39Seed(EXAMPLE_SEED));
+    const semantic = data.semantic ?? undefined;
+    const key = kind === 'private' ? hdwallet.getRootXPrivateKey(semantic) : hdwallet.getRootXPublicKey(semantic);
+    return key ? `e.g. ${key.slice(0, 16)}…` : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Replaces a BIP38-encrypted WIF with the plain WIF it protects, using the

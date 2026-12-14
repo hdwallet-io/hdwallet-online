@@ -256,6 +256,15 @@
     color: var(--hd-muted);
   }
 
+  /* "Optional" beside a field's label, quieter than the label itself */
+  .label-optional {
+    margin-left: 6px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--hd-faint);
+  }
+
   select {
     margin-top: 10px;
   }
@@ -288,6 +297,13 @@
 
   .custom-input:focus {
     border-color: var(--hd-accent);
+  }
+
+  /* A value that cannot be right stays outlined, even while hovered or typed in */
+  .custom-input.invalid,
+  .custom-input.invalid:hover,
+  .custom-input.invalid:focus {
+    border-color: var(--hd-danger-border);
   }
 
   input::placeholder {

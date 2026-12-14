@@ -32,6 +32,8 @@ export interface FieldDef {
   initial: string | boolean | null;
   validators?: ValidatorFn[];
   placeholder?: string;
+  /** May be left empty: "Optional" is shown beside the label. */
+  optional?: boolean;
   /** Holds key material: rendered in a monospace font. */
   secret?: boolean;
   /** Controls funds when leaked (mnemonic, private keys, ...): Share leaves it out unless the user opts in. */
@@ -86,10 +88,10 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
   viewPrivateKey: { label: 'View Private Key', input: 'text', param: 'view-private-key', initial: null, secret: true, placeholder: 'e.g. 7a6a1f0d8c1e2b43…', sensitive: true, validators: hex },
   spendPublicKey: { label: 'Spend Public Key', input: 'text', param: 'spend-public-key', initial: null, secret: true, placeholder: 'e.g. 3fb2c6d4a9e15b70…', validators: hex },
   paymentID: {
-    label: 'Payment ID', input: 'text', param: 'payment-id', initial: null, secret: true, placeholder: 'Optional',
+    label: 'Payment ID', input: 'text', param: 'payment-id', initial: null, secret: true, optional: true, placeholder: 'e.g. ad17dc6e…',
     validators: [Validators.pattern(HEX), Validators.minLength(16), Validators.maxLength(16)]
   },
-  passphrase: { label: 'Passphrase', input: 'text', param: 'passphrase', initial: null, secret: true, sensitive: true, placeholder: 'Optional' },
+  passphrase: { label: 'Passphrase', input: 'text', param: 'passphrase', initial: null, secret: true, sensitive: true, optional: true, placeholder: 'e.g. K7#pQ2v!Lm9$xZ' },
   publicKeyType: { label: 'Public Key Type', input: 'select', param: 'public-key-type', initial: 'compressed', validators: [required] },
   semantic: { label: 'Semantic', input: 'select', param: 'semantic', initial: 'p2pkh', validators: [required] },
   mode: { label: 'Mode', input: 'select', param: 'mode', initial: 'standard', validators: [required] },

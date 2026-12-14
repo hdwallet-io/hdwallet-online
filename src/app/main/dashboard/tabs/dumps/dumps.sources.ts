@@ -112,9 +112,24 @@ export const SOURCES: Record<HDFamily, SourceDef[]> = {
 };
 
 /** Sources offered for an HD standard, in display order. */
-export function sourcesFor(hd: string): SourceDef[] {
+/**
+ * Whether the coin has a Wallet Import Format: only SLIP10-Secp256k1 coins do (Bitcoin, Ethereum, ...);
+ * Ed25519, Nist256p1, Monero and Nano keys have no WIF prefix, and core returns no WIF for them.
+ */
+export function supportsWIF(symbol: string): boolean {
+  try {
+    const networks = getCryptocurrency(symbol).NETWORKS;
+    return networks.getNetworks().some((name: string) => networks.getNetwork(name).WIF_PREFIX != null);
+  } catch {
+    return false;
+  }
+}
+
+/** The sources of an HD standard, without WIF for a coin that has none. */
+export function sourcesFor(hd: string, symbol?: string): SourceDef[] {
   return SOURCES[familyOf(hd)].filter((source: SourceDef) =>
-    !source.excludeHDs?.includes(hd) && (!source.onlyHDs || source.onlyHDs.includes(hd))
+    !source.excludeHDs?.includes(hd) && (!source.onlyHDs || source.onlyHDs.includes(hd)) &&
+    !(source.key === 'wif' && symbol !== undefined && !supportsWIF(symbol))
   );
 }
 

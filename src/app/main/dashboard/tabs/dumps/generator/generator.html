@@ -54,8 +54,8 @@
         </fieldset>
         @if (hasSeedPassphrase()) {
           <fieldset class="field grow">
-            <label class="uppercase">Passphrase</label>
-            <input type="text" class="custom-input mono" placeholder="Optional" [formControl]="passphrase" autocomplete="off" spellcheck="false">
+            <label class="uppercase">Passphrase<span class="label-optional">Optional</span></label>
+            <input type="text" class="custom-input mono" placeholder="e.g. K7#pQ2v!Lm9$xZ" [formControl]="passphrase" autocomplete="off" spellcheck="false">
           </fieldset>
         }
       }

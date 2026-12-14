@@ -22,11 +22,12 @@ import {
 } from './dumps.fields';
 import { activeSourceFields, findSource, sourcesFor, SourceDef, supportsBIP38 } from './dumps.sources';
 import {
-  defaultDerivation, defaultHDFor, defaultInclude, defaultPublicKeyType, defaultSemantic, defaultSymbolFor,
+  customClientOptions, defaultDerivation, defaultHDFor, defaultInclude, defaultPublicKeyType, defaultSemantic, defaultSymbolFor,
   derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
 } from './dumps.options';
 import { DERIVATION_FIELDS, DerivationField, pathDiagram, PathSegment } from './dumps.derivation';
-import { applyDerivation, countPaths, createHDWallet, decryptWIF, expectedDumps, PathLevel, streamDumps } from './dumps.generator';
+import { fieldIssue } from './dumps.validation';
+import { applyDerivation, countPaths, createHDWallet, decryptWIF, exampleXKey, expectedDumps, PathLevel, streamDumps } from './dumps.generator';
 
 /** The four cards of the form. Errors and warnings are pinned to one of them. */
 export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
@@ -34,6 +35,8 @@ export type DumpsCard = 'scope' | 'source' | 'derivation' | 'output';
 const SELECT_KEYS: FieldKey[] = (Object.keys(FIELDS) as FieldKey[]).filter((key: FieldKey) => FIELDS[key].input === 'select');
 /** Source fields with a Generate button that opens the generator panel. */
 const GENERATED_KEYS: FieldKey[] = ['entropy', 'mnemonic', 'seed', 'passphrase'];
+/** The starting path from an XPublic Key, which can only derive unhardened levels. */
+const XPUBLIC_PATH: string = 'm/0/0-1';
 /** Checkboxes shown on the same row as the key they modify. */
 const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = { xprivateKey: 'strict', xpublicKey: 'strict', wif: 'bip38' };
 
@@ -67,7 +70,7 @@ export class DumpsComponent implements OnInit {
   readonly state = signal<DumpsState>({} as DumpsState);
 
   readonly sources = computed<ComboboxInterface[]>(() =>
-    sourcesFor(this.state().hd).map((source: SourceDef) => ({ name: source.label, value: source.key }))
+    sourcesFor(this.state().hd, this.state().symbol).map((source: SourceDef) => ({ name: source.label, value: source.key }))
   );
   readonly sourceFields = computed(() => activeSourceFields(this.state()));
   readonly derivable = computed<boolean>(() => findSource(this.state().hd, this.state().from)?.derivable ?? false);
@@ -155,7 +158,16 @@ export class DumpsComponent implements OnInit {
 
   selectSymbol(symbol: string): void {
     const ecc = this.value('ecc');
+    // The Default preset is the coin's own path, so it moves to the new coin's path
+    const defaultOf = (coin: string): unknown => customClientOptions(coin).find((item) => item.name === 'Default')?.value;
+    // The form may already hold the new coin here; the last synced state still has the previous one
+    const previous = this.state().symbol ?? this.value('symbol');
+    const wasDefault = this.value('customClient') !== null && this.value('customClient') === defaultOf(previous);
     this.set('symbol', symbol);
+    if (wasDefault) {
+      this.set('customClient', defaultOf(symbol) ?? null);
+      this.set('path', defaultOf(symbol) ?? this.value('path'));
+    }
     this.set('network', getCryptocurrency(symbol).DEFAULT_NETWORK.NAME);
     const hds = hdOptions(symbol, ecc).map((item: ComboboxInterface) => item.value);
     this.selectHD(hds.includes(this.value('hd')) ? this.value('hd') : defaultHDFor(symbol, ecc));
@@ -177,11 +189,19 @@ export class DumpsComponent implements OnInit {
     this.set('cardanoType', 'shelley-icarus');
     this.set('addressType', 'payment');
     this.set('include', defaultInclude(hd, symbol));
-    const sources = sourcesFor(hd).map((source: SourceDef) => source.key as string);
+    const sources = sourcesFor(hd, symbol).map((source: SourceDef) => source.key as string);
     this.selectFrom(sources.includes(this.value('from')) ? this.value('from') : 'mnemonic');
   }
 
   selectFrom(from: string): void {
+    // An XPublic Key cannot derive hardened levels, and every preset has them: it starts at an unhardened
+    // path, and leaving it goes back to the usual one (the form may already hold the new source; the last
+    // synced state still has the previous one)
+    const previous = this.state().from;
+    if (from !== previous && (from === 'xpublic-key' || previous === 'xpublic-key')) {
+      this.set('customClient', null);
+      this.set('path', from === 'xpublic-key' ? XPUBLIC_PATH : FIELDS.path.initial);
+    }
     this.set('from', from);
     this.set('client', selectOptions('client', this.form.getRawValue())[0].value);
     this.keepValid('language', 'english');
@@ -192,6 +212,13 @@ export class DumpsComponent implements OnInit {
       this.set('format', 'json');
     }
     this.sync();
+  }
+
+  /** The path follows a chosen preset; with an XPublic Key the presets are off, as all of them are hardened. */
+  isDerivationLocked(key: FieldKey): boolean {
+    const state = this.state();
+    if (key === 'customClient') return state.from === 'xpublic-key';
+    return key === 'path' && !!state.customClient;
   }
 
   selectDerivation(derivation: string): void {
@@ -223,11 +250,25 @@ export class DumpsComponent implements OnInit {
   }
 
   /** A short example of what the field takes; a BIP38-encrypted WIF starts with 6P. */
+  /** Example extended keys for the chosen coin, network and semantic, so the placeholder shows the right prefix. */
+  private readonly exampleXKeys = computed(() => {
+    const { symbol, network, ecc, hd, semantic, from } = this.state();
+    if (from !== 'xprivate-key' && from !== 'xpublic-key') return { private: null, public: null };
+    const data = { symbol, network, ecc, hd, semantic } as DumpsInterface;
+    return { private: exampleXKey(data, 'private'), public: exampleXKey(data, 'public') };
+  }, { equal: (a, b) => a.private === b.private && a.public === b.public });
+
   placeholderOf(key: FieldKey): string {
     if (key === 'wif' && this.state().bip38) return 'e.g. 6PYNKZ1EAgYgmQfm…';
-    // The BIP38 passphrase is the key's password, so it is not "Optional"
-    if (key === 'passphrase' && this.state().from === 'wif') return 'e.g. K7#pQ2v!Lm9$xZ';
+    if (key === 'xprivateKey') return this.exampleXKeys().private ?? FIELDS[key].placeholder ?? '';
+    if (key === 'xpublicKey') return this.exampleXKeys().public ?? FIELDS[key].placeholder ?? '';
     return FIELDS[key].placeholder ?? '';
+  }
+
+  /** Optional fields say so beside their label; the BIP38 passphrase is the key's password, so it is not optional. */
+  isOptional(key: FieldKey): boolean {
+    if (key === 'passphrase' && this.state().from === 'wif') return false;
+    return FIELDS[key].optional === true;
   }
 
   labelOf(key: FieldKey): string {
@@ -238,6 +279,28 @@ export class DumpsComponent implements OnInit {
 
   /** The field being edited, so the path diagram can highlight its level. */
   readonly focusedField = signal<FieldKey | null>(null);
+
+  /**
+   * Text fields on screen whose value is wrong, outlined in red as they are typed: while a field
+   * is focused only impossible characters count, once it is left the whole value is checked.
+   */
+  private readonly invalidKeys = computed<Set<FieldKey>>(() => {
+    const state = this.state();
+    const focused = this.focusedField();
+    const keys: FieldKey[] = [
+      ...this.sourceInputs().map((field) => field.key),
+      ...(this.derivable() ? this.derivationFields().map((field: DerivationField) => field.key) : []),
+      state.format === 'csv' ? 'include' : 'exclude'
+    ];
+    return new Set(keys.filter((key: FieldKey) => fieldIssue(key, state, key === focused) !== null));
+  });
+  /** The field Generate stopped at, outlined until its value changes. */
+  private readonly submitIssue = signal<{ key: FieldKey; value: unknown } | null>(null);
+
+  isInvalid(key: FieldKey): boolean {
+    const issue = this.submitIssue();
+    return this.invalidKeys().has(key) || (issue?.key === key && (this.state() as any)[key] === issue.value);
+  }
 
   /** Jumps from a level of the path diagram to the field that sets it; dropdowns open right away. */
   focusField(key: FieldKey): void {
@@ -439,8 +502,11 @@ export class DumpsComponent implements OnInit {
   private isCardValid(card: DumpsCard, keys: FieldKey[]): boolean {
     for (const key of keys) {
       const control = this.form.get(key)!;
-      if (control.invalid && control.errors) {
-        this.terminalService.update(describeError(key, control.errors), 'error');
+      // The form's own rules first (required, ...), then the checks against the coin and curve
+      const message = control.invalid && control.errors ? describeError(key, control.errors) : fieldIssue(key, this.state());
+      if (message) {
+        this.submitIssue.set({ key, value: control.value });
+        this.terminalService.update(message, 'error');
         this.groupBoxService.update(card, 'error');
         this.analytics.event('generate_error', { card });
         return false;

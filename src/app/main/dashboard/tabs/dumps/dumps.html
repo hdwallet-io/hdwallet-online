@@ -20,9 +20,9 @@
       }
       @default {
         <fieldset class="field" [attr.data-field]="key" [class.col-span-full]="isWide(key)" [disabled]="locked" (focusin)="focusedField.set(key)" (focusout)="focusedField.set(null)">
-          <label class="uppercase">{{ labelOf(key) }}</label>
+          <label class="uppercase">{{ labelOf(key) }}@if (isOptional(key)) {<span class="label-optional">Optional</span>}</label>
           <div class="input-wrap">
-            <input type="text" class="custom-input" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [formControlName]="key"
+            <input type="text" class="custom-input" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [class.invalid]="isInvalid(key)" [attr.aria-invalid]="isInvalid(key)" [formControlName]="key"
                    [placeholder]="placeholderOf(key)" autocomplete="off" spellcheck="false">
             @if (canGenerate(key)) {
               <!-- Opens the generator panel under this field -->
@@ -122,7 +122,7 @@
     <!-- Custom: the path with its preset beside it; the others: indexes side by side -->
     <div [class]="state().derivation === 'Custom' ? 'grid grid-cols-[minmax(0,1fr)_180px] @max-md:grid-cols-1 gap-2.5' : gridFor(derivationFields().length)">
       @for (item of derivationFields(); track item.key) {
-        <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.key === 'path' && !!state().customClient, input: item.input }"></ng-container>
+        <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: isDerivationLocked(item.key), input: item.input }"></ng-container>
       }
     </div>
   </app-step-card>
