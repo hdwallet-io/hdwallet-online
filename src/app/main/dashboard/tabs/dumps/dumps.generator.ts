@@ -21,7 +21,7 @@ import { MNEMONICS } from '@hdwallet/core/mnemonics';
 import { SEEDS } from '@hdwallet/core/seeds';
 
 import { DictionaryInterface, DumpsInterface } from '../../../../../interfaces';
-import { decryptBIP38 } from '../../../../../libs/bip38';
+import { isIncorrectPassphrase, runBIP38 } from '../../../../services/bip38/bip38.client';
 import { isShelley } from './dumps.options';
 import { findSource } from './dumps.sources';
 
@@ -33,13 +33,19 @@ export type PathLevel = [number, boolean] | [number, number, boolean];
  * chosen network's prefixes. Throws on a wrong passphrase.
  */
 export async function decryptWIF(data: DumpsInterface): Promise<DumpsInterface> {
-  if (data.from !== 'wif' || !data.bip38) return data;
+  // A ticked BIP38 left over from a coin without BIP38 is ignored, as the option is hidden there
+  if (data.from !== 'wif' || !data.bip38 || !getCryptocurrency(data.symbol).SUPPORT_BIP38) return data;
   if (!data.passphrase) throw new Error('Passphrase is required to decrypt a BIP38 key');
-  const network = getCryptocurrency(data.symbol).NETWORKS.getNetwork(data.network);
-  const { wif } = await decryptBIP38(data.wif, data.passphrase, {
-    addressPrefix: network.PUBLIC_KEY_ADDRESS_PREFIX,
-    wifPrefix: network.WIF_PREFIX
-  });
+  let wif: string;
+  try {
+    // Checked against the address hash in the key, for the chosen cryptocurrency and network
+    wif = await runBIP38('decrypt', data.symbol, data.network, { encryptedWIF: data.wif, passphrase: data.passphrase });
+  } catch (error) {
+    if (isIncorrectPassphrase(error)) {
+      throw new Error('Incorrect BIP38 passphrase');
+    }
+    throw error;
+  }
   // The BIP38 passphrase only unlocks the key; it is not a wallet passphrase
   return { ...data, wif, passphrase: '' };
 }

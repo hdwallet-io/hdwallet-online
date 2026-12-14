@@ -8,6 +8,8 @@
  * the URL, so the three can never disagree.
  */
 
+import { getCryptocurrency } from '@hdwallet/core/cryptocurrencies';
+
 import { FieldKey } from './dumps.fields';
 import { DumpsState, HDFamily, familyOf, hasFixedPublicKeyType, isShelley } from './dumps.options';
 
@@ -44,8 +46,18 @@ const semantic: SourceField = { key: 'semantic' };
 /** Single keys only carry a semantic on BIP141, where it picks the script type; elsewhere it is hidden. */
 const semanticForKeys: SourceField = { key: 'semantic', when: (state: DumpsState) => state.hd === 'BIP141' };
 const passphrase: SourceField = { key: 'passphrase' };
+/** Whether the coin can encrypt its keys with BIP38 (Bitcoin, Litecoin, ...; not Ethereum, Solana, ...). */
+export function supportsBIP38(state: DumpsState): boolean {
+  try {
+    return getCryptocurrency(state.symbol).SUPPORT_BIP38 === true;
+  } catch {
+    return false;
+  }
+}
+/** Offered only for coins that support BIP38. */
+const bip38: SourceField = { key: 'bip38', when: supportsBIP38 };
 /** With BIP38 ticked the WIF field takes an encrypted `6P...` key, unlocked with this passphrase. */
-const bip38Passphrase: SourceField = { key: 'passphrase', when: (state: DumpsState) => state.bip38 };
+const bip38Passphrase: SourceField = { key: 'passphrase', when: (state: DumpsState) => state.bip38 && supportsBIP38(state) };
 const wif: SourceField = { key: 'wif' };
 const shelley: SourceField[] = [
   { key: 'addressType', when: isShelley },
@@ -63,7 +75,7 @@ export const SOURCES: Record<HDFamily, SourceDef[]> = {
     { key: 'private-key', label: 'Private Key', derivable: false, fields: [k('privateKey'), publicKeyType, semanticForKeys, bounceable] },
     { key: 'public-key', label: 'Public Key', derivable: false, fields: [k('publicKey'), publicKeyType, semanticForKeys, bounceable] },
     { key: 'seed', label: 'Seed', derivable: true, fields: [k('client'), k('seed'), publicKeyType, semantic, bounceable] },
-    { key: 'wif', label: 'WIF', derivable: false, excludeHDs: ['Algorand'], fields: [wif, k('bip38'), bip38Passphrase, publicKeyType, semanticForKeys, bounceable] },
+    { key: 'wif', label: 'WIF', derivable: false, excludeHDs: ['Algorand'], fields: [wif, bip38, bip38Passphrase, publicKeyType, semanticForKeys, bounceable] },
     { key: 'xprivate-key', label: 'XPrivate Key', derivable: true, fields: [k('xprivateKey'), k('strict'), publicKeyType, semantic, bounceable] },
     { key: 'xpublic-key', label: 'XPublic Key', derivable: true, onlyHDs: ['Algorand', 'BIP32', 'BIP141'], fields: [k('xpublicKey'), k('strict'), publicKeyType, semantic, bounceable] }
   ],
@@ -82,7 +94,7 @@ export const SOURCES: Record<HDFamily, SourceDef[]> = {
     { key: 'private-key', label: 'Private Key', derivable: true, fields: [k('privateKey'), k('publicKeyType')] },
     { key: 'public-key', label: 'Public Key', derivable: true, fields: [k('publicKey'), k('publicKeyType')] },
     { key: 'seed', label: 'Seed', derivable: true, fields: [k('client'), k('seed'), k('publicKeyType')] },
-    { key: 'wif', label: 'WIF', derivable: true, fields: [wif, k('bip38'), bip38Passphrase, k('publicKeyType')] }
+    { key: 'wif', label: 'WIF', derivable: true, fields: [wif, bip38, bip38Passphrase, k('publicKeyType')] }
   ],
   'electrum-v2': [
     { key: 'entropy', label: 'Entropy', derivable: true, fields: [k('client'), k('entropy'), k('mode'), k('language'), k('mnemonicType'), k('publicKeyType')] },
