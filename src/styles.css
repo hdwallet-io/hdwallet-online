@@ -470,3 +470,14 @@ fieldset[disabled] .path-link {
 [data-theme="mainnet"] :is(.switch, .switch-thumb, .custom-checkbox input[type="checkbox"], input[type="checkbox"]) {
   border-radius: 0 !important;
 }
+
+/* Dialog titles (Settings, Donations, Share) in the HDWallet Display font, in every theme */
+.dialog-title {
+  font-family: 'HDWallet Display', var(--hd-font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--hd-text);
+}

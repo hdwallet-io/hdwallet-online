@@ -25,7 +25,7 @@ export class SettingsComponent {
 
   /** On phones the themes are a dropdown instead of a list of cards. */
   readonly themeOptions: ComboboxInterface[] = [
-    { name: 'Match system', value: 'system' },
+    { name: 'Match System', value: 'system' },
     ...THEMES.map((theme) => ({ name: theme.name, value: theme.key }))
   ];
   readonly themeControl = new FormControl<ThemeName | 'system'>('obsidian', { nonNullable: true });
