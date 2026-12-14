@@ -14,6 +14,11 @@
   background-color: var(--hd-surface);
 }
 
+/* The panel whose value failed is outlined like its card */
+.generator.error {
+  border-color: var(--hd-danger-border);
+}
+
 .generator-head {
   display: flex;
   align-items: center;

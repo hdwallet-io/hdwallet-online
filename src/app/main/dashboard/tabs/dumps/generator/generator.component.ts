@@ -7,7 +7,7 @@
  * the form does not know (strength, words, the mnemonic behind a seed, ...).
  */
 
-import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { ENTROPIES } from '@hdwallet/core/entropies';
@@ -103,6 +103,8 @@ export class GeneratorComponent {
   private readonly mnemonicClass = computed(() => this.find(() => MNEMONICS.getMnemonicClass(this.client())));
 
   private readonly choices: Choices = readChoices();
+  /** Outlines this panel in red, instead of its card, when its value fails; cleared on the next try. */
+  readonly hasError = signal<boolean>(false);
   private readonly analytics = inject(AnalyticsService);
 
   constructor(
@@ -162,6 +164,7 @@ export class GeneratorComponent {
   }
 
   generate(): void {
+    this.hasError.set(false);
     try {
       const value = this.make();
       if (value === null) return;
@@ -217,8 +220,8 @@ export class GeneratorComponent {
   }
 
   private fail(message: string): null {
+    this.hasError.set(true);
     this.terminalService.update(message, 'error');
-    this.groupBoxService.update('source', 'error');
     return null;
   }
 

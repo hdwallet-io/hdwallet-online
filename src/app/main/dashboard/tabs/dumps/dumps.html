@@ -59,9 +59,14 @@
         } @else {
           <ng-container *ngTemplateOutlet="field; context: { key: item.key, locked: item.locked }"></ng-container>
         }
-        @if (openGenerator() === item.key) {
-          <app-generator [kind]="$any(item.key)" [state]="state()"
-                         (generated)="fillGenerated(item.key, $event)" (closed)="openGenerator.set(null)"></app-generator>
+        @if (openGenerator() === item.key && canGenerate(item.key)) {
+          @if (item.key === 'wif') {
+            <!-- An encrypted WIF: encrypt, or the EC multiply steps -->
+            <app-bip38 [state]="state()" (filled)="fillBIP38($event)" (closed)="openGenerator.set(null)"></app-bip38>
+          } @else {
+            <app-generator [kind]="$any(item.key)" [state]="state()"
+                           (generated)="fillGenerated(item.key, $event)" (closed)="openGenerator.set(null)"></app-generator>
+          }
         }
       }
     </div>

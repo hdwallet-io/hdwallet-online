@@ -16,10 +16,11 @@ import { GroupBoxService } from '../../../../services/group-box/group-box.servic
 import { CustomComboboxComponent } from '../../../../common/custom-combobox/custom-combobox.component';
 import { StepCardComponent } from '../../../../common/step-card/step-card.component';
 import { GeneratorComponent } from './generator/generator.component';
+import { BIP38Component, BIP38Fill } from './bip38/bip38.component';
 import {
   createDumpsForm, describeError, ELECTRUM_CHANGE_VALIDATORS, FieldDef, FieldInput, FieldKey, FIELDS, fieldFromParam
 } from './dumps.fields';
-import { activeSourceFields, findSource, sourcesFor, SourceDef } from './dumps.sources';
+import { activeSourceFields, findSource, sourcesFor, SourceDef, supportsBIP38 } from './dumps.sources';
 import {
   defaultDerivation, defaultHDFor, defaultInclude, defaultPublicKeyType, defaultSemantic, defaultSymbolFor,
   derivationOptions, DumpsState, familyOf, hdOptions, isKnownEcc, isSymbolOnEcc, selectOptions
@@ -50,7 +51,7 @@ const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = { xprivateKey: 's
  */
 @Component({
   selector: 'app-dumps',
-  imports: [ReactiveFormsModule, NgTemplateOutlet, CustomComboboxComponent, StepCardComponent, GeneratorComponent],
+  imports: [ReactiveFormsModule, NgTemplateOutlet, CustomComboboxComponent, StepCardComponent, GeneratorComponent, BIP38Component],
   providers: [StorageService],
   templateUrl: './dumps.html',
   styleUrl: './dumps.css'
@@ -103,6 +104,8 @@ export class DumpsComponent implements OnInit {
     this.watch('symbol', (symbol: string) => { this.selectSymbol(symbol); this.updateRoute(); });
     this.watch('hd', (hd: string) => this.selectHD(hd));
     this.watch('from', (from: string) => { this.selectFrom(from); this.openGenerator.set(null); });
+    // Unticking BIP38 closes its panel
+    this.watch('bip38', (bip38: boolean) => { if (!bip38 && this.openGenerator() === 'wif') this.openGenerator.set(null); });
     this.watch('client', () => this.keepValid('language', 'english'));
     this.watch('customClient', (path: string | null) => path && this.set('path', path));
     this.watch('derivation', () => this.updateChangeValidators());
@@ -222,14 +225,14 @@ export class DumpsComponent implements OnInit {
   /** A short example of what the field takes; a BIP38-encrypted WIF starts with 6P. */
   placeholderOf(key: FieldKey): string {
     if (key === 'wif' && this.state().bip38) return 'e.g. 6PYNKZ1EAgYgmQfm…';
-    // The BIP38 passphrase is the key's password, so it is not optional
-    if (key === 'passphrase' && this.state().from === 'wif') return '';
+    // The BIP38 passphrase is the key's password, so it is not "Optional"
+    if (key === 'passphrase' && this.state().from === 'wif') return 'e.g. K7#pQ2v!Lm9$xZ';
     return FIELDS[key].placeholder ?? '';
   }
 
   labelOf(key: FieldKey): string {
-    if (key === 'wif' && this.state().bip38) return 'Encrypted WIF (BIP38)';
-    if (key === 'passphrase' && this.state().from === 'wif') return 'BIP38 Passphrase';
+    if (key === 'wif' && this.state().bip38) return 'Encrypted Wallet Import Format';
+    if (key === 'passphrase' && this.state().from === 'wif') return 'Passphrase';
     return FIELDS[key].label;
   }
 
@@ -258,8 +261,12 @@ export class DumpsComponent implements OnInit {
   /** The source field whose generator panel is open. */
   readonly openGenerator = signal<FieldKey | null>(null);
 
-  /** Entropy, mnemonic, seed and the mnemonic passphrase can be generated; a BIP38 passphrase cannot. */
+  /**
+   * Entropy, mnemonic, seed and the mnemonic passphrase can be generated; a BIP38 passphrase cannot.
+   * With BIP38 ticked, the WIF field opens the BIP38 panel instead.
+   */
   canGenerate(key: FieldKey): boolean {
+    if (key === 'wif') return this.state().bip38 && supportsBIP38(this.state());
     return GENERATED_KEYS.includes(key) && !(key === 'passphrase' && this.state().from === 'wif');
   }
 
@@ -273,6 +280,14 @@ export class DumpsComponent implements OnInit {
     control.setValue(value);
     control.markAsDirty();
     this.openGenerator.set(null);
+  }
+
+  /** Puts an encrypted key from the BIP38 panel in the WIF field, and with Encrypt its passphrase too. */
+  fillBIP38(fill: BIP38Fill): void {
+    this.fillGenerated('wif', fill.wif);
+    if (fill.passphrase !== undefined) {
+      this.form.get('passphrase')!.setValue(fill.passphrase);
+    }
   }
 
   /** Dropdowns and checkboxes of the source, laid out side by side (Strict and BIP38 sit next to their key instead). */

@@ -29,7 +29,7 @@ export interface AnalyticsEvents {
   share_link: { cryptocurrency: string; includes_secrets: YesNo };
   stop: Record<string, never>;
   /** A generator panel filled a field. */
-  generator_used: { kind: string; client: string; language?: string; words?: string; strength?: string };
+  generator_used: { kind: string; client: string; language?: string; words?: string; strength?: string; mode?: string };
   theme_change: { theme: string };
   setting_change: { setting: string; value: string };
   reset_device: Record<string, never>;
