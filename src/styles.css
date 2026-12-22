@@ -208,6 +208,7 @@
     color: var(--hd-on-accent);
   }
 
+  .custom-button:disabled,
   fieldset[disabled] .custom-button,
   fieldset[disabled] .custom-button-success,
   fieldset[disabled] .custom-button-warning,
