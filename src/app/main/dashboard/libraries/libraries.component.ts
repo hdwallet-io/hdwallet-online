@@ -23,7 +23,7 @@ const LIBRARIES: Library[] = [
     language: 'Python',
     isNew: false,
     version: { badge: 'pypi/v/hdwallet', href: 'https://pypi.org/project/hdwallet/', label: 'Version on PyPI' },
-    downloads: { badge: 'pypi/dm/hdwallet', href: 'https://pepy.tech/projects/hdwallet', label: 'Downloads per month on PyPI' },
+    downloads: { badge: 'pepy/dt/hdwallet', href: 'https://pepy.tech/projects/hdwallet', label: 'Total downloads on PyPI' },
     stars: { badge: 'github/stars/hdwallet-io/python-hdwallet', href: 'https://github.com/hdwallet-io/python-hdwallet/stargazers', label: 'Stars on GitHub' },
     links: [
       { label: 'PyPI', href: 'https://pypi.org/project/hdwallet/' },
@@ -49,7 +49,7 @@ const LIBRARIES: Library[] = [
 const CACHE_KEY: string = 'library-stats';
 
 /**
- * The library cards in the footer: version, monthly downloads and GitHub stars of python-hdwallet and
+ * The library cards in the footer: version, downloads (total on PyPI from pepy.tech, per month on npm) and GitHub stars of python-hdwallet and
  * hdwallet.js. The numbers are live, read from Shields.io once per visit and kept for the session;
  * a number that cannot be loaded shows "—" and the links still work.
  */
@@ -97,7 +97,7 @@ export class LibrariesComponent implements OnInit {
 
   /** "v3.7.1" → "3.7.1", "138k/month" → "138k/mo"; Shields says "invalid" or "inaccessible" when it has no number. */
   private static tidy(value: string): string | null {
-    if (!value || /invalid|inaccessible|not found|error/i.test(value)) return null;
+    if (!value || /invalid|inaccessible|not found|error|rate limited|unavailable/i.test(value)) return null;
     return value.replace(/^v(?=\d)/, '').replace(/\/month$/, '/mo');
   }
 
