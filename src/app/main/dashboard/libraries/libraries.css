@@ -83,10 +83,19 @@
   fill: var(--hd-muted);
 }
 
+/* The card's footer: at the bottom of every card, so both cards line up */
 .card-links {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--hd-border-subtle);
   font-size: 12px;
+}
+
+.card-links-separator {
+  color: var(--hd-faint);
 }
 
 .card-links a {

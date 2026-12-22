@@ -27,7 +27,10 @@
       </div>
 
       <div class="card-links">
-        @for (link of library.links; track link.label) {
+        @for (link of library.links; track link.label; let first = $first) {
+          @if (!first) {
+            <span class="card-links-separator" aria-hidden="true">·</span>
+          }
           <a [href]="link.href" target="_blank" rel="noopener" [attr.data-analytics]="library.name + ' ' + link.label">{{ link.label }}</a>
         }
       </div>

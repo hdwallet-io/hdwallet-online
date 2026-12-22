@@ -39,7 +39,7 @@ const LIBRARIES: Library[] = [
     downloads: { badge: 'npm/dm/@hdwallet/core', href: 'https://npm-stat.com/charts.html?package=@hdwallet/core', label: 'Downloads per month on npm' },
     stars: { badge: 'github/stars/hdwallet-io/hdwallet.js', href: 'https://github.com/hdwallet-io/hdwallet.js/stargazers', label: 'Stars on GitHub' },
     links: [
-      { label: 'npm', href: 'https://www.npmjs.com/package/@hdwallet/core' },
+      { label: 'NPM', href: 'https://www.npmjs.com/package/@hdwallet/core' },
       { label: 'GitHub', href: 'https://github.com/hdwallet-io/hdwallet.js' },
       { label: 'Docs', href: 'https://hdwallet.readthedocs.io/projects/typescript' }
     ]

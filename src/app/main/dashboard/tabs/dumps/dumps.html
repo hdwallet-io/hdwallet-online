@@ -1,5 +1,5 @@
 <!-- @container: the layout follows the form width (the divider can narrow it), not the window -->
-<form class="@container flex flex-col gap-3 px-4 pt-1 pb-4" [formGroup]="form" (ngSubmit)="generate('generate')">
+<form class="@container flex flex-col gap-3 px-4 pt-1 pb-3" [formGroup]="form" (ngSubmit)="generate('generate')">
 
   <!-- One field, rendered from its definition in dumps.fields.ts -->
   <ng-template #field let-key="key" let-locked="locked" let-input="input">
@@ -128,7 +128,7 @@
   </app-step-card>
   }
 
-  <!-- 4. Output (3 without a derivation): format and actions -->
+  <!-- 4. Output (3 without a derivation): the format -->
   <app-step-card [step]="derivable() ? 4 : 3" heading="Output" subtitle="Format" [status]="cardStatus('output')">
     <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-2.5">
       <ng-container *ngTemplateOutlet="field; context: { key: 'format', locked: !derivable() }"></ng-container>
@@ -139,10 +139,12 @@
         <ng-container *ngTemplateOutlet="field; context: { key: 'exclude', locked: false }"></ng-container>
       }
     </div>
-    <fieldset class="flex justify-end gap-2.5" [disabled]="isLoading()">
-      <button type="submit" class="custom-button-success">Generate</button>
-      <button type="button" class="custom-button" (click)="generate('save')">Save</button>
-      <button type="button" class="custom-button" (click)="share()">Share</button>
-    </fieldset>
   </app-step-card>
+
+  <!-- The actions, under the cards -->
+  <fieldset class="flex justify-end gap-2.5" [disabled]="isLoading()">
+    <button type="submit" class="custom-button-success">Generate</button>
+    <button type="button" class="custom-button" (click)="generate('save')">Save</button>
+    <button type="button" class="custom-button" (click)="share()">Share</button>
+  </fieldset>
 </form>

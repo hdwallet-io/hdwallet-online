@@ -101,17 +101,17 @@ button.path-chip:hover,
 
 .path-lock {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 13px;
-  height: 13px;
-  padding: 2px;
+  top: -8px;
+  right: -8px;
+  width: 17px;
+  height: 17px;
+  padding: 2.5px;
   border-radius: 999px;
   border: 1px solid var(--hd-border-strong);
   background-color: var(--hd-bg);
   fill: none;
   stroke: var(--hd-accent);
-  stroke-width: 3.5;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
