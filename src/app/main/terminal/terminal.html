@@ -26,9 +26,10 @@
     <div class="progress"><div class="progress-bar" [style.width.%]="progress()! * 100"></div></div>
   }
 
-  <div #scroller id="pre-terminal" class="flex-1 overflow-auto px-5 py-4" [class.cards-view]="isCards()" (scroll)="onScroll()">
+  <div #scroller id="pre-terminal" class="flex-1 overflow-auto px-5 py-4" [class.cards-view]="isCards()" [class.no-wrap]="noWrap()" (scroll)="onScroll()"
+       (wheel)="onScrollIntent($event)" (keydown)="onScrollIntent($event)" tabindex="0">
     @for (entry of entries(); track entry.id) {
-      <div class="entry" [class]="entry.kind">
+      <div class="entry" [class]="entry.kind" [attr.data-id]="entry.id">
         @if (isCards() && entry.rows) {
           <!-- Card view: one labelled row per field -->
           <dl class="result-card">

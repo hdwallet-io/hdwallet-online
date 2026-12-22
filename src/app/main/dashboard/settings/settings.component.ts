@@ -60,6 +60,11 @@ export class SettingsComponent {
     this.analytics.event('setting_change', { setting: 'single-path', value: this.settings.combineSinglePath() ? 'on' : 'off' });
   }
 
+  toggleHorizontalScroll(): void {
+    this.settings.horizontalScroll.update((on: boolean) => !on);
+    this.analytics.event('setting_change', { setting: 'horizontal-scroll', value: this.settings.horizontalScroll() ? 'on' : 'off' });
+  }
+
   toggleRemember(): void {
     this.settings.rememberOutput.update((remember: boolean) => !remember);
     this.analytics.event('setting_change', { setting: 'remember', value: this.settings.rememberOutput() ? 'on' : 'off' });

@@ -8,6 +8,27 @@ pre {
   word-wrap: break-word;
 }
 
+/* Focusable so the keyboard can scroll it; only keyboard focus shows a ring */
+/* The view is kept in place by the component (holdView), so the browser's own anchoring must not move it too */
+#pre-terminal {
+  overflow-anchor: none;
+}
+
+#pre-terminal:focus {
+  outline: none;
+}
+
+#pre-terminal:focus-visible {
+  outline: 1px solid var(--hd-border-strong);
+  outline-offset: -1px;
+}
+
+/* Horizontal scroll: long lines keep their length and the pane scrolls sideways */
+.no-wrap pre {
+  white-space: pre;
+  word-wrap: normal;
+}
+
 /* Syntax colors (classes come from utils.ts) */
 pre ::ng-deep .tok-key { color: var(--hd-code-key); }
 pre ::ng-deep .tok-string { color: var(--hd-code-value); }

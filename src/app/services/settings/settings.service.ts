@@ -27,6 +27,7 @@ interface StoredSettings {
   rememberOutput?: boolean;
   outputView?: OutputView;
   combineSinglePath?: boolean;
+  horizontalScroll?: boolean;
 }
 
 /** Everything the app keeps in localStorage; Reset removes exactly these. */
@@ -56,6 +57,8 @@ export class SettingsService {
 
   /** A path without ranges, in JSON, as one result (the wallet and the path together, like getDump). On by default. */
   readonly combineSinglePath = signal<boolean>(this.stored.combineSinglePath ?? true);
+  /** Long output lines keep their length and the output pane scrolls sideways; off, they wrap. On by default. */
+  readonly horizontalScroll = signal<boolean>(this.stored.horizontalScroll ?? true);
   /** How results show in the output pane: JSON/CSV text, or one card of labelled rows per result. */
   readonly outputView = signal<OutputView>(this.stored.outputView === 'cards' ? 'cards' : 'text');
 
@@ -71,7 +74,10 @@ export class SettingsService {
 
     effect(() => document.documentElement.setAttribute('data-theme', this.activeTheme()));
     effect(() => {
-      const settings: StoredSettings = { theme: this.theme(), rememberOutput: this.rememberOutput(), outputView: this.outputView(), combineSinglePath: this.combineSinglePath() };
+      const settings: StoredSettings = {
+        theme: this.theme(), rememberOutput: this.rememberOutput(), outputView: this.outputView(),
+        combineSinglePath: this.combineSinglePath(), horizontalScroll: this.horizontalScroll()
+      };
       localStorage.setItem('settings', JSON.stringify(settings));
     });
   }

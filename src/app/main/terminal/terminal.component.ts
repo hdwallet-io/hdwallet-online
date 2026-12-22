@@ -62,6 +62,8 @@ function toRows(result: Record<string, any>, parent: string | null = null): Card
 
 /** Oldest entries are dropped beyond this, so a long run cannot freeze the page. */
 const MAX_ENTRIES = 500;
+/** While the user reads further up, older results are kept (up to this many) so what they read stays on screen. */
+const MAX_ENTRIES_READING = 10000;
 
 /**
  * The output pane: generated dumps, warnings and errors, newest at the bottom.
@@ -86,11 +88,19 @@ export class TerminalComponent implements AfterViewInit {
   /** Results as cards of labelled rows, chosen in Settings. */
   readonly isCards = computed<boolean>(() => this.settingsService.outputView() === 'cards');
   /** The "$" prompt belongs to the Mainnet terminal look only. */
+  /** Long lines stay on one line and the pane scrolls sideways (Settings, Horizontal scroll). */
+  readonly noWrap = computed<boolean>(() => this.settingsService.horizontalScroll());
   readonly isMainnet = computed<boolean>(() => this.settingsService.activeTheme() === 'mainnet');
 
   readonly entries = signal<OutputEntry[]>([]);
   /** Stays true while the reader is at the bottom; scrolling up pauses auto-scroll. */
   readonly following = signal<boolean>(true);
+  /** One scroll to the bottom per frame while results stream in, however many arrive. */
+  private scrollPending = false;
+  /** The last scroll position seen, to tell a scroll up by the user from new output below. */
+  private lastScrollTop = 0;
+  /** While not following: the result at the top of the view and its offset, kept in place as old results drop off. */
+  private anchor: { id: string; offset: number } | null = null;
   readonly copiedId = signal<number | 'all' | null>(null);
   readonly placeholder: string;
   private nextId = 0;
@@ -147,10 +157,10 @@ export class TerminalComponent implements AfterViewInit {
   }
 
   private add(message: TerminalMessage): void {
-    this.entries.update((entries: OutputEntry[]) => [...entries, this.toEntry(message)].slice(-MAX_ENTRIES));
-    if (this.following()) {
-      setTimeout(() => this.scrollToBottom());
-    }
+    if (!this.following() && !this.anchor) this.holdView();
+    const limit = this.following() ? MAX_ENTRIES : MAX_ENTRIES_READING;
+    this.entries.update((entries: OutputEntry[]) => [...entries, this.toEntry(message)].slice(-limit));
+    if (this.following()) this.scheduleScroll();
   }
 
   private toEntry(message: TerminalMessage): OutputEntry {
@@ -196,17 +206,63 @@ export class TerminalComponent implements AfterViewInit {
 
   // Scrolling
 
+  // While results stream in, the pane follows the bottom only as long as the user is there: scrolling up stops
+  // following (generation goes on), and scrolling back to the bottom or pressing Latest follows again.
+
   onScroll(): void {
     const element = this.scroller?.nativeElement;
-    if (element) {
-      this.following.set(element.scrollTop + element.clientHeight >= element.scrollHeight - 40);
+    if (!element) return;
+    if (element.scrollTop + element.clientHeight >= element.scrollHeight - 40) {
+      this.following.set(true);
+    } else if (element.scrollTop < this.lastScrollTop - 1) {
+      this.following.set(false); // dragged or swiped up
     }
+    this.lastScrollTop = element.scrollTop;
+  }
+
+  /** Stops following at once on a wheel or key scroll up, before a pending scroll could pull the pane back down. */
+  onScrollIntent(event: WheelEvent | KeyboardEvent): void {
+    const up = event instanceof WheelEvent ? event.deltaY < 0 : ['ArrowUp', 'PageUp', 'Home'].includes(event.key);
+    if (up) this.following.set(false);
+  }
+
+  /**
+   * Notes the first result in view, then puts it back at the same place once the new output has rendered:
+   * past MAX_ENTRIES_READING results, each new one removes one above what the user is reading.
+   */
+  private holdView(): void {
+    const element = this.scroller?.nativeElement;
+    if (!element) return;
+    const top = element.getBoundingClientRect().top;
+    const first = [...element.querySelectorAll<HTMLElement>('.entry[data-id]')].find((entry) => entry.getBoundingClientRect().bottom > top);
+    if (!first) return;
+    this.anchor = { id: first.dataset['id']!, offset: first.getBoundingClientRect().top - top };
+    requestAnimationFrame(() => {
+      const anchor = this.anchor;
+      this.anchor = null;
+      const entry = anchor && element.querySelector<HTMLElement>(`.entry[data-id="${anchor.id}"]`);
+      if (!entry || this.following()) return;
+      element.scrollTop += entry.getBoundingClientRect().top - element.getBoundingClientRect().top - anchor!.offset;
+      this.lastScrollTop = element.scrollTop;
+    });
+  }
+
+  private scheduleScroll(): void {
+    if (this.scrollPending) return;
+    this.scrollPending = true;
+    requestAnimationFrame(() => {
+      this.scrollPending = false;
+      if (this.following()) this.scrollToBottom();
+    });
   }
 
   scrollToBottom(): void {
+    // Back to following: drop the extra results kept while reading further up
+    this.entries.update((entries: OutputEntry[]) => entries.length > MAX_ENTRIES ? entries.slice(-MAX_ENTRIES) : entries);
     const element = this.scroller?.nativeElement;
     if (element) {
       element.scrollTop = element.scrollHeight;
+      this.lastScrollTop = element.scrollTop;
       this.following.set(true);
     }
   }
