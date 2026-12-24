@@ -12,13 +12,13 @@ export type FieldKey =
   // Scope
   | 'ecc' | 'symbol' | 'network' | 'hd' | 'from'
   // Source
-  | 'client' | 'entropy' | 'mnemonic' | 'mnemonicType' | 'language' | 'seed'
+  | 'client' | 'entropy' | 'mnemonic' | 'mnemonicType' | 'legacy' | 'language' | 'seed'
   | 'xprivateKey' | 'xpublicKey' | 'strict' | 'privateKey' | 'publicKey' | 'wif' | 'bip38'
   | 'spendPrivateKey' | 'viewPrivateKey' | 'spendPublicKey' | 'paymentID'
   | 'passphrase' | 'publicKeyType' | 'semantic' | 'mode'
   | 'cardanoType' | 'addressType' | 'stakingPublicKey' | 'bounceable'
   // Derivation
-  | 'derivation' | 'path' | 'customClient' | 'account' | 'change' | 'role' | 'address' | 'minor' | 'major'
+  | 'derivation' | 'path' | 'customClient' | 'account' | 'change' | 'role' | 'address' | 'minor' | 'major' | 'domain'
   // Output
   | 'format' | 'exclude' | 'include';
 
@@ -36,6 +36,8 @@ export interface FieldDef {
   optional?: boolean;
   /** Holds key material: rendered in a monospace font. */
   secret?: boolean;
+  /** Takes the full width of its card. */
+  wide?: boolean;
   /** Controls funds when leaked (mnemonic, private keys, ...): Share leaves it out unless the user opts in. */
   sensitive?: boolean;
 }
@@ -43,6 +45,7 @@ export interface FieldDef {
 const HEX = /^[a-fA-F0-9]+$/;
 const INDEX = /^\d+(-\d+)?$/;
 const PATH = /^m(\/(\d+(-\d+)?'?)?)+$/;
+const DOMAIN = /^[a-zA-Z0-9.-]+(:\d+)?$/;
 const KEYS = /^([a-zA-Z0-9_-]+(:[a-zA-Z0-9_-]+)?)(,[a-zA-Z0-9_-]+(:[a-zA-Z0-9_-]+)?)*$/;
 
 /** Rejects ranges written backwards, e.g. `10-2` (or `m/0'/10-2` inside a path). */
@@ -75,6 +78,8 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
   },
   mnemonic: { label: 'Mnemonic', input: 'text', param: 'mnemonic', initial: null, secret: true, placeholder: 'e.g. abandon ability able about …', sensitive: true, validators: [required] },
   mnemonicType: { label: 'Mnemonic Type', input: 'select', param: 'mnemonic-type', initial: 'standard', validators: [required] },
+  /** Electrum-V2 mnemonics made by python-hdwallet v3.7.1 / hdwallet.js 1.0.0-beta.14 and earlier, before Electrum's normalization */
+  legacy: { label: 'Legacy', input: 'checkbox', param: 'legacy', initial: false },
   language: { label: 'Language', input: 'select', param: 'language', initial: 'english', validators: [required] },
   seed: { label: 'Seed', input: 'text', param: 'seed', initial: null, secret: true, placeholder: 'e.g. 5eb00bbddcf06908…', sensitive: true, validators: [required] },
   xprivateKey: { label: 'XPrivate Key', input: 'text', param: 'xprivate-key', initial: null, secret: true, placeholder: 'e.g. xprv9s21ZrQH143K…', sensitive: true, validators: [required] },
@@ -112,6 +117,11 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
   address: { label: 'Address', input: 'text', param: 'address', initial: '0-10', placeholder: 'index', validators: index },
   minor: { label: 'Minor', input: 'text', param: 'minor', initial: '1', placeholder: 'index', validators: index },
   major: { label: 'Major', input: 'text', param: 'major', initial: '0-10', placeholder: 'index', validators: index },
+  /** LNURL-Auth service: empty derives the hashing key (m/138'/0), a domain its linking key */
+  domain: {
+    label: 'Domain', input: 'text', param: 'domain', initial: null, optional: true, wide: true, placeholder: 'e.g. site.com',
+    validators: [Validators.pattern(DOMAIN)]
+  },
 
   format: { label: 'Format', input: 'select', param: 'format', initial: 'json', validators: [required] },
   exclude: { label: 'Exclude', input: 'text', param: 'exclude', initial: 'root', placeholder: 'e.g. root,indexes', validators: [Validators.pattern(KEYS)] },

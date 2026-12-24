@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 
 interface Stat {
-  /** Shields.io badge path, read as JSON: https://img.shields.io/<path>.json */
+  /** Shields.io badge path, read as JSON (https://img.shields.io/<path>.json), or `pepy.tech/<package>/month`, read from pepy.tech's badge */
   badge: string;
   href: string;
   label: string;
@@ -23,7 +23,7 @@ const LIBRARIES: Library[] = [
     language: 'Python',
     isNew: false,
     version: { badge: 'pypi/v/hdwallet', href: 'https://pypi.org/project/hdwallet/', label: 'Version on PyPI' },
-    downloads: { badge: 'pepy/dt/hdwallet', href: 'https://pepy.tech/projects/hdwallet', label: 'Total downloads on PyPI' },
+    downloads: { badge: 'pepy.tech/hdwallet/month', href: 'https://pepy.tech/projects/hdwallet', label: 'Downloads per month on PyPI' },
     stars: { badge: 'github/stars/hdwallet-io/python-hdwallet', href: 'https://github.com/hdwallet-io/python-hdwallet/stargazers', label: 'Stars on GitHub' },
     links: [
       { label: 'PyPI', href: 'https://pypi.org/project/hdwallet/' },
@@ -49,8 +49,8 @@ const LIBRARIES: Library[] = [
 const CACHE_KEY: string = 'library-stats';
 
 /**
- * The library cards in the footer: version, downloads (total on PyPI from pepy.tech, per month on npm) and GitHub stars of python-hdwallet and
- * hdwallet.js. The numbers are live, read from Shields.io once per visit and kept for the session;
+ * The library cards in the footer: version, downloads per month (PyPI from pepy.tech, npm) and GitHub stars of python-hdwallet and
+ * hdwallet.js. The numbers are live, read from Shields.io and pepy.tech once per visit and kept for the session;
  * a number that cannot be loaded shows "—" and the links still work.
  */
 @Component({
@@ -77,10 +77,7 @@ export class LibrariesComponent implements OnInit {
   private async load(badges: string[]): Promise<void> {
     const results = await Promise.all(badges.map(async (badge: string): Promise<[string, string | null]> => {
       try {
-        const response = await fetch(`https://img.shields.io/${badge}.json`);
-        if (!response.ok) return [badge, null];
-        const { value } = await response.json();
-        return [badge, LibrariesComponent.tidy(String(value ?? ''))];
+        return [badge, LibrariesComponent.tidy(await LibrariesComponent.fetchValue(badge) ?? '')];
       } catch {
         return [badge, null];
       }
@@ -93,6 +90,21 @@ export class LibrariesComponent implements OnInit {
     try {
       sessionStorage.setItem(CACHE_KEY, JSON.stringify(values));
     } catch { /* storage may be blocked; the numbers then load again next visit */ }
+  }
+
+  /** pepy.tech has no JSON without an API key, so its badge is read from the SVG: the last text is the number, e.g. "139k". */
+  private static async fetchValue(badge: string): Promise<string | null> {
+    const pepy = badge.match(/^pepy\.tech\/(.+)\/month$/);
+    if (pepy) {
+      const response = await fetch(`https://static.pepy.tech/badge/${pepy[1]}/month`);
+      if (!response.ok) return null;
+      const texts = [...(await response.text()).matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((match) => match[1]);
+      return texts.length ? `${texts[texts.length - 1]}/month` : null;
+    }
+    const response = await fetch(`https://img.shields.io/${badge}.json`);
+    if (!response.ok) return null;
+    const { value } = await response.json();
+    return String(value ?? '');
   }
 
   /** "v3.7.1" → "3.7.1", "138k/month" → "138k/mo"; Shields says "invalid" or "inaccessible" when it has no number. */

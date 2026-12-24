@@ -38,7 +38,9 @@ const GENERATED_KEYS: FieldKey[] = ['entropy', 'mnemonic', 'seed', 'passphrase']
 /** The starting path from an XPublic Key, which can only derive unhardened levels. */
 const XPUBLIC_PATH: string = 'm/0/0-1';
 /** Checkboxes shown on the same row as the key they modify. */
-const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = { xprivateKey: 'strict', xpublicKey: 'strict', wif: 'bip38' };
+const INLINE_CHECKBOXES: Partial<Record<FieldKey, FieldKey>> = {
+  xprivateKey: 'strict', xpublicKey: 'strict', wif: 'bip38', entropy: 'legacy', mnemonic: 'legacy'
+};
 
 /**
  * Dumps tab: pick a cryptocurrency and a source, derive keys and stream them to the output pane.
@@ -74,7 +76,7 @@ export class DumpsComponent implements OnInit {
   );
   readonly sourceFields = computed(() => activeSourceFields(this.state()));
   readonly derivable = computed<boolean>(() => findSource(this.state().hd, this.state().from)?.derivable ?? false);
-  readonly allowedDerivations = computed<string[]>(() => derivationOptions(this.state().hd, this.state().from));
+  readonly allowedDerivations = computed<string[]>(() => derivationOptions(this.state().hd, this.state().from, this.state().ecc));
   readonly derivationFields = computed<DerivationField[]>(() => DERIVATION_FIELDS[this.state().derivation] ?? []);
   readonly diagram = computed(() => this.derivable() ? pathDiagram(this.state()) : null);
   readonly options = computed<Partial<Record<FieldKey, ComboboxInterface[]>>>(() => {
@@ -164,7 +166,10 @@ export class DumpsComponent implements OnInit {
     const previous = this.state().symbol ?? this.value('symbol');
     const wasDefault = this.value('customClient') !== null && this.value('customClient') === defaultOf(previous);
     this.set('symbol', symbol);
-    if (wasDefault) {
+    if (getCryptocurrency(symbol).DEFAULT_HD === 'BIP32' && defaultOf(symbol)) {
+      this.set('customClient', defaultOf(symbol) ?? null);
+      this.set('path', defaultOf(symbol) ?? this.value('path'));
+    } else if (wasDefault) {
       this.set('customClient', defaultOf(symbol) ?? null);
       this.set('path', defaultOf(symbol) ?? this.value('path'));
     }
@@ -206,7 +211,7 @@ export class DumpsComponent implements OnInit {
     this.set('client', selectOptions('client', this.form.getRawValue())[0].value);
     this.keepValid('language', 'english');
     this.keepValid('cardanoType');
-    this.set('derivation', defaultDerivation(this.value('symbol'), derivationOptions(this.value('hd'), from)));
+    this.set('derivation', defaultDerivation(this.value('symbol'), derivationOptions(this.value('hd'), from, this.value('ecc'))));
     this.updateChangeValidators();
     if (!findSource(this.value('hd'), from)?.derivable) {
       this.set('format', 'json');
@@ -383,7 +388,7 @@ export class DumpsComponent implements OnInit {
 
   /** Keys get the full row; short indexes share it. */
   isWide(key: FieldKey): boolean {
-    return !!FIELDS[key].secret;
+    return !!(FIELDS[key].secret || FIELDS[key].wide);
   }
 
   /** A select with a single choice has nothing to pick, so it is shown read-only. */

@@ -62,6 +62,7 @@ export interface DumpsInterface {
   entropy: string;
   mnemonic: string;
   mnemonicType: string;
+  legacy: boolean;
   language?: string;
   seed: string;
   xprivateKey: string;
@@ -80,6 +81,7 @@ export interface DumpsInterface {
   address: string;
   minor: string;
   major: string;
+  domain: string;
   path: string;
   publicKeyType: string;
   passphrase: string;

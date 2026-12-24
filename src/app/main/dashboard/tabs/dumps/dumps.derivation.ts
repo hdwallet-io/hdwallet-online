@@ -3,9 +3,11 @@
  * labelled path diagram (m → purpose → coin → account → change → address).
  */
 
+import { Derivation, LNURLAuthDerivation } from '@hdwallet/core/derivations';
+
 import { DumpsInterface } from '../../../../../interfaces';
 import { FieldInput, FieldKey } from './dumps.fields';
-import { countPaths, createDerivation, PathLevel } from './dumps.generator';
+import { countPaths, createDerivation, lnurlHashingKey, PathLevel } from './dumps.generator';
 
 export interface DerivationField {
   key: FieldKey;
@@ -24,7 +26,8 @@ export const DERIVATION_FIELDS: Record<string, DerivationField[]> = {
   CIP1852: [{ key: 'account' }, { key: 'role' }, { key: 'address' }],
   Electrum: [{ key: 'change', input: 'text' }, { key: 'address' }],
   Monero: [{ key: 'minor' }, { key: 'major' }],
-  HDW: [{ key: 'account' }, { key: 'address' }]
+  HDW: [{ key: 'account' }, { key: 'address' }],
+  'LNURL-Auth': [{ key: 'domain' }]
 };
 
 /** A level of the path: what it means, and the field that sets it (null when the standard fixes it). */
@@ -46,8 +49,24 @@ const LEVELS: Record<string, Level[]> = {
   CIP1852: [PURPOSE, COIN, level('account'), level('role'), level('address')],
   Electrum: [level('change'), level('address')],
   Monero: [level('minor'), level('major')],
-  HDW: [level('account'), level('ecc', null), level('address')]
+  HDW: [level('account'), level('ecc', null), level('address')],
+  // Without a domain: the hashing key, m/138'/0
+  'LNURL-Auth': [PURPOSE, level('hashing', null)]
 };
+
+/** The LNURL-Auth linking key path of a domain: four indexes hashed from the domain with the hashing key. */
+const LINKING_LEVELS: Level[] = [PURPOSE, ...Array.from({ length: 4 }, () => level('linking', 'domain'))];
+
+/** The hashing key of the last source, so typing the domain doesn't derive the wallet again. */
+let hashingKeyCache: { source: string; hashingKey: string } | null = null;
+
+/** The LNURL-Auth linking key derivation of the form's domain, or null without one. */
+function linkingDerivation(data: DumpsInterface): Derivation | null {
+  if (data.derivation !== 'LNURL-Auth' || !data.domain) return null;
+  const source = JSON.stringify({ ...data, domain: null });
+  if (hashingKeyCache?.source !== source) hashingKeyCache = { source, hashingKey: lnurlHashingKey(data) };
+  return new LNURLAuthDerivation({ hashingKey: hashingKeyCache.hashingKey, domain: data.domain });
+}
 
 export interface PathSegment {
   /** `44`, `0` or a range such as `0-10`. */
@@ -70,8 +89,14 @@ export interface PathDiagram {
 /** Builds the diagram from the library's own reading of the form, or null while the input is incomplete. */
 export function pathDiagram(data: DumpsInterface): PathDiagram | null {
   try {
-    const levels = createDerivation(data).getDerivations() as PathLevel[];
-    const meanings = LEVELS[data.derivation];
+    let linking: Derivation | null = null;
+    try {
+      linking = linkingDerivation(data);
+    } catch {
+      // The source is incomplete or has no private key yet: show the hashing key path
+    }
+    const levels = (linking ?? createDerivation(data)).getDerivations() as PathLevel[];
+    const meanings = linking ? LINKING_LEVELS : LEVELS[data.derivation];
     const segments: PathSegment[] = levels.map((pathLevel: PathLevel, position: number) => {
       const isRange = pathLevel.length === 3;
       const meaning = meanings?.[position] ?? level(`level ${position + 1}`, 'path');

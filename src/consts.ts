@@ -53,7 +53,7 @@ export const formats: string[] = [
 ];
 
 export const derivations: string[] = [
-  'Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'CIP1852', 'Electrum', 'Monero', 'HDW'
+  'Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'CIP1852', 'Electrum', 'Monero', 'LNURL-Auth', 'HDW'
 ];
 
 export const groupBox: GroupBoxInterface = {

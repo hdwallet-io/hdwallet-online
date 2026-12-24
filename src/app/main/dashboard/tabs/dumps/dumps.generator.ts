@@ -13,7 +13,7 @@
 
 import { HDWallet } from '@hdwallet/core';
 import { Cryptocurrency, getCryptocurrency } from '@hdwallet/core/cryptocurrencies';
-import { DERIVATIONS, Derivation } from '@hdwallet/core/derivations';
+import { DERIVATIONS, Derivation, LNURLAuthDerivation } from '@hdwallet/core/derivations';
 import { ECCS } from '@hdwallet/core/eccs';
 import { ENTROPIES } from '@hdwallet/core/entropies';
 import { HDS } from '@hdwallet/core/hds';
@@ -89,6 +89,7 @@ export function createHDWallet(data: DumpsInterface): HDWallet {
     stakingPublicKey: shelley ? data.stakingPublicKey : undefined,
     mode: data.mode,
     mnemonicType: data.mnemonicType,
+    legacy: data.hd === 'Electrum-V2' ? !!data.legacy : undefined,
     checksum: data.checksum,
     paymentID: data.paymentID,
     semantic: data.semantic || defaultSemanticForHD(data.hd)
@@ -99,7 +100,9 @@ export function createHDWallet(data: DumpsInterface): HDWallet {
       hdwallet.fromEntropy(new (ENTROPIES.getEntropyClass(data.client))(data.entropy));
       break;
     case 'mnemonic':
-      hdwallet.fromMnemonic(new (MNEMONICS.getMnemonicClass(data.client))(data.mnemonic, { mnemonicType: data.mnemonicType }));
+      hdwallet.fromMnemonic(new (MNEMONICS.getMnemonicClass(data.client))(data.mnemonic, {
+        mnemonicType: data.mnemonicType, legacy: data.hd === 'Electrum-V2' ? !!data.legacy : undefined
+      }));
       break;
     case 'seed':
       hdwallet.fromSeed(new (SEEDS.getSeedClass(data.client))(data.seed));
@@ -149,6 +152,8 @@ export function isDerivable(data: DumpsInterface): boolean {
 
 /** Builds a derivation from the form. Index fields may hold ranges such as `0-10`. */
 export function createDerivation(data: DumpsInterface): Derivation {
+  // The linking key path needs the wallet's hashing key, so this is the hashing key path (see applyDerivation)
+  if (data.derivation === 'LNURL-Auth') return new LNURLAuthDerivation();
   const cryptocurrency: typeof Cryptocurrency = getCryptocurrency(data.symbol);
   return new (DERIVATIONS.getDerivationClass(data.derivation))({
     coinType: cryptocurrency.COIN_TYPE,
@@ -163,9 +168,24 @@ export function createDerivation(data: DumpsInterface): Derivation {
   });
 }
 
+/** The private key of the LNURL-Auth hashing key (m/138'/0) of the form's source, which the linking key paths come from. */
+export function lnurlHashingKey(data: DumpsInterface): string {
+  const hdwallet = createHDWallet(data);
+  hdwallet.fromDerivation(new LNURLAuthDerivation());
+  const hashingKey = hdwallet.getPrivateKey();
+  if (!hashingKey) throw new Error('LNURL-Auth needs a private key, from a mnemonic, seed or XPrivate Key');
+  return hashingKey;
+}
+
 export function applyDerivation(hdwallet: HDWallet, data: DumpsInterface): void {
   if (isDerivable(data)) {
     hdwallet.fromDerivation(createDerivation(data));
+    if (data.derivation === 'LNURL-Auth' && data.domain) {
+      // LUD-05: the linking key path of a domain comes from the private key of the hashing key (m/138'/0)
+      const hashingKey = hdwallet.getPrivateKey();
+      if (!hashingKey) throw new Error('LNURL-Auth needs a private key, from a mnemonic, seed or XPrivate Key');
+      hdwallet.updateDerivation(new LNURLAuthDerivation({ hashingKey, domain: data.domain }));
+    }
   }
 }
 
@@ -205,18 +225,21 @@ function withTONAddresses(hdwallet: HDWallet, dump: DictionaryInterface, data: D
   return { ...dump, addresses };
 }
 
+/** Dump keys use hyphens; the Python CLI writes them with underscores (public_key), so accept both. */
+const dumpKey = (key: string): string => key.replace(/_/g, '-');
+
 /** Picks the requested columns (CSV) or drops the excluded keys (JSON) from a dump. */
 function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterface {
   if (data.format === 'csv') {
     const dump = withTONAddresses(hdwallet, hdwallet.getDump(['root']), data);
     const row: DictionaryInterface = {};
     for (const column of data.include.split(',')) {
-      const [group, key] = column.split(':');
-      row[column] = key ? dump[group][key] : dump[group];
+      const [group, key] = column.split(':').map(dumpKey);
+      row[key ? `${group}:${key}` : group] = key ? dump[group]?.[key] : dump[group];
     }
     return row;
   }
-  return withTONAddresses(hdwallet, hdwallet.getDump(['root', ...(data.exclude ?? '').split(',')]), data);
+  return withTONAddresses(hdwallet, hdwallet.getDump(['root', ...(data.exclude ?? '').split(',').map(dumpKey)]), data);
 }
 
 /**
@@ -225,7 +248,7 @@ function shapeDump(hdwallet: HDWallet, data: DumpsInterface): DictionaryInterfac
  */
 function isCombined(hdwallet: HDWallet, data: DumpsInterface, combineSinglePath: boolean): boolean {
   return combineSinglePath && data.format === 'json' && !!hdwallet.derivation
-    && !(data.exclude ?? '').split(',').includes('root')
+    && !(data.exclude ?? '').split(',').map(dumpKey).includes('root')
     && countPaths(hdwallet.derivation.getDerivations() as PathLevel[]) === 1;
 }
 
@@ -233,7 +256,7 @@ function isCombined(hdwallet: HDWallet, data: DumpsInterface, combineSinglePath:
 export function expectedDumps(hdwallet: HDWallet, data: DumpsInterface, combineSinglePath: boolean = false): number {
   if (!hdwallet.derivation) return 1;
   if (isCombined(hdwallet, data, combineSinglePath)) return 1;
-  const root = data.format === 'json' && !(data.exclude ?? '').split(',').includes('root') ? 1 : 0;
+  const root = data.format === 'json' && !(data.exclude ?? '').split(',').map(dumpKey).includes('root') ? 1 : 0;
   return root + countPaths(hdwallet.derivation.getDerivations() as PathLevel[]);
 }
 
@@ -261,19 +284,19 @@ export async function streamDumps(hdwallet: HDWallet, data: DumpsInterface, opti
   };
 
   if (!hdwallet.derivation) {
-    emit(withTONAddresses(hdwallet, hdwallet.getDump((data.exclude ?? '').split(',')), data));
+    emit(withTONAddresses(hdwallet, hdwallet.getDump((data.exclude ?? '').split(',').map(dumpKey)), data));
     return dumps;
   }
 
   if (isCombined(hdwallet, data, options.combineSinglePath ?? false)) {
-    const dump = hdwallet.getDump((data.exclude ?? '').split(','));
+    const dump = hdwallet.getDump((data.exclude ?? '').split(',').map(dumpKey));
     if (dump['derivation']) dump['derivation'] = withTONAddresses(hdwallet, dump['derivation'], data);
     emit(dump);
     return dumps;
   }
 
-  if (data.format === 'json' && !(data.exclude ?? '').split(',').includes('root')) {
-    emit(hdwallet.getDump(['derivation', ...(data.exclude ?? '').split(',')]));
+  if (data.format === 'json' && !(data.exclude ?? '').split(',').map(dumpKey).includes('root')) {
+    emit(hdwallet.getDump(['derivation', ...(data.exclude ?? '').split(',').map(dumpKey)]));
   }
 
   const walk = async (remaining: PathLevel[], picked: Array<[number, boolean]>): Promise<void> => {

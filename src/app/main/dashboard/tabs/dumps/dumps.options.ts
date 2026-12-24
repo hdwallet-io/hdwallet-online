@@ -161,12 +161,16 @@ export function defaultSemantic(hd: string, symbol: string): string | null {
 
 export const DERIVATIONS: string[] = derivations;
 
-export function derivationOptions(hd: string, from: string): string[] {
+export function derivationOptions(hd: string, from: string, ecc: string = 'SLIP10-Secp256k1'): string[] {
   switch (familyOf(hd)) {
     case 'bip':
       if (['BIP44', 'BIP49', 'BIP84', 'BIP86'].includes(hd)) return [hd];
       // CIP1852 is Cardano's own derivation, offered only by the Cardano HD below
-      return from === 'xpublic-key' ? ['Custom'] : ['Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'HDW'];
+      if (from === 'xpublic-key') return ['Custom'];
+      // LNURL-Auth (LUD-05) signs in with secp256k1 linking keys of a BIP32 wallet
+      return hd === 'BIP32' && ecc === 'SLIP10-Secp256k1'
+        ? ['Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'LNURL-Auth', 'HDW']
+        : ['Custom', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'HDW'];
     case 'cardano':
       return from === 'xpublic-key' ? ['Custom'] : ['Custom', 'BIP44', 'CIP1852'];
     case 'electrum-v1':
@@ -191,6 +195,8 @@ export function defaultInclude(hd: string, symbol: string): string {
   if (symbol === 'TON') return 'at:path,addresses:v4r2,addresses:v5r1,public-key,private-key';
   if (symbol === 'AVAX') return 'at:path,addresses:p-chain,public-key,wif';
   if (symbol === 'BNB') return 'at:path,addresses:chain,public-key,private-key';
+  if (symbol === 'ICP') return 'at:path,addresses:account-id,addresses:principal,public-key,wif';
+  if (symbol === 'DOT') return 'at:path,address,public-key,private-key';
   switch (hd) {
     case 'BIP32': return 'at:path,addresses:p2pkh,public-key,wif';
     case 'BIP141': return 'at:path,addresses:p2wpkh,public-key,wif';
@@ -232,7 +238,7 @@ export function selectOptions(key: FieldKey, state: DumpsState): ComboboxInterfa
     case 'addressType': return addressTypes.map(titled);
     case 'mnemonicType': return mnemonicTypes.map(titled);
     case 'mode': return modes.map(titled);
-    case 'derivation': return derivationOptions(state.hd, state.from).map((item: string) => option(item));
+    case 'derivation': return derivationOptions(state.hd, state.from, state.ecc).map((item: string) => option(item));
     case 'change': return changes.map(pair);
     case 'role': return roles.map(pair);
     case 'customClient': return customClientOptions(state.symbol);

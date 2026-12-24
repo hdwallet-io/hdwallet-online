@@ -86,7 +86,7 @@ function fullIssue(key: FieldKey, value: string, state: DumpsState): string | nu
     case 'mnemonic': {
       const Mnemonic = MNEMONICS.getMnemonicClass(state.client);
       if (!Mnemonic) return null;
-      const options = state.client === 'Electrum-V2' ? { mnemonicType: state.mnemonicType } : {};
+      const options = state.client === 'Electrum-V2' ? { mnemonicType: state.mnemonicType, legacy: !!state.legacy } : {};
       return Mnemonic.isValid(value.trim().split(/\s+/), options as any) ? null : `${label} is not a valid ${state.client} mnemonic (words or checksum)`;
     }
     case 'seed':

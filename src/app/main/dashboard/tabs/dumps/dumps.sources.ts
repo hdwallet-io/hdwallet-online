@@ -97,8 +97,8 @@ export const SOURCES: Record<HDFamily, SourceDef[]> = {
     { key: 'wif', label: 'WIF', derivable: true, fields: [wif, bip38, bip38Passphrase, k('publicKeyType')] }
   ],
   'electrum-v2': [
-    { key: 'entropy', label: 'Entropy', derivable: true, fields: [k('client'), k('entropy'), k('mode'), k('language'), k('mnemonicType'), k('publicKeyType')] },
-    { key: 'mnemonic', label: 'Mnemonic', derivable: true, fields: [k('client'), k('mnemonic'), k('mode'), k('mnemonicType'), k('publicKeyType')] },
+    { key: 'entropy', label: 'Entropy', derivable: true, fields: [k('client'), k('entropy'), k('legacy'), k('mode'), k('language'), k('mnemonicType'), k('publicKeyType')] },
+    { key: 'mnemonic', label: 'Mnemonic', derivable: true, fields: [k('client'), k('mnemonic'), k('legacy'), k('mode'), k('mnemonicType'), k('publicKeyType')] },
     { key: 'seed', label: 'Seed', derivable: true, fields: [k('client'), k('seed'), k('mode'), k('publicKeyType')] }
   ],
   monero: [
