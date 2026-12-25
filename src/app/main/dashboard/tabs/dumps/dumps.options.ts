@@ -111,9 +111,23 @@ export function defaultHDFor(symbol: string, ecc: string): string {
 
 // Source
 
+/** Whether the coin offers SLIP39 (Shamir) shares: every BIP32 cryptocurrency does. */
+export function supportsSLIP39(symbol: string): boolean {
+  try {
+    return getCryptocurrency(symbol).MNEMONICS.getMnemonics().includes('SLIP39');
+  } catch {
+    return false;
+  }
+}
+
 export function clientOptions(hd: string, symbol: string, from: string): ComboboxInterface[] {
   switch (familyOf(hd)) {
-    case 'bip': return symbol === 'ALGO' ? [option('Algorand'), option('BIP39')] : [option('BIP39')];
+    case 'bip': {
+      const clients: string[] = symbol === 'ALGO' ? ['Algorand', 'BIP39'] : ['BIP39'];
+      // SLIP39 shares are recovered into a BIP32 seed, so they fit the BIP32 HD standards only
+      if (supportsSLIP39(symbol) && hd !== 'Algorand') clients.push('SLIP39');
+      return clients.map((client: string) => option(client));
+    }
     case 'cardano': return [option(from === 'seed' ? 'Cardano' : 'BIP39')];
     case 'electrum-v1': return [option('Electrum-V1')];
     case 'electrum-v2': return [option('Electrum-V2')];

@@ -22,8 +22,14 @@
         <fieldset class="field" [attr.data-field]="key" [class.col-span-full]="isWide(key)" [disabled]="locked" (focusin)="focusedField.set(key)" (focusout)="focusedField.set(null)">
           <label class="uppercase">{{ labelOf(key) }}@if (isOptional(key)) {<span class="label-optional">Optional</span>}</label>
           <div class="input-wrap">
-            <input type="text" class="custom-input" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [class.invalid]="isInvalid(key)" [attr.aria-invalid]="isInvalid(key)" [formControlName]="key"
-                   [placeholder]="placeholderOf(key)" autocomplete="off" spellcheck="false">
+            @if (isMultiline(key)) {
+              <!-- SLIP39 shares, one per line -->
+              <textarea class="custom-input custom-textarea" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [class.invalid]="isInvalid(key)" [attr.aria-invalid]="isInvalid(key)" [formControlName]="key"
+                        [placeholder]="placeholderOf(key)" rows="3" autocomplete="off" spellcheck="false"></textarea>
+            } @else {
+              <input type="text" class="custom-input" [class.mono]="def(key).secret" [class.has-action]="canGenerate(key)" [class.invalid]="isInvalid(key)" [attr.aria-invalid]="isInvalid(key)" [formControlName]="key"
+                     [placeholder]="placeholderOf(key)" autocomplete="off" spellcheck="false">
+            }
             @if (canGenerate(key)) {
               <!-- Opens the generator panel under this field -->
               <button type="button" class="input-action" [class.active]="openGenerator() === key"

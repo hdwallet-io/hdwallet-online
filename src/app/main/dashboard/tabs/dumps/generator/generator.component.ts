@@ -11,7 +11,7 @@ import { Component, computed, effect, EventEmitter, inject, input, Output, signa
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { ENTROPIES } from '@hdwallet/core/entropies';
-import { ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS } from '@hdwallet/core/mnemonics';
+import { ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS, SLIP39Mnemonic } from '@hdwallet/core/mnemonics';
 import { SEEDS } from '@hdwallet/core/seeds';
 
 import { ComboboxInterface } from '../../../../../../interfaces';
@@ -27,9 +27,11 @@ export type GeneratorKind = 'entropy' | 'mnemonic' | 'seed' | 'passphrase';
 /** The panel's last choices, kept in this browser so it reopens where it was left. */
 const CHOICES_KEY: string = 'generator-choices';
 
+type MnemonicFrom = 'words' | 'entropy' | 'bip39';
+
 interface Choices {
   strength?: number;
-  from?: 'words' | 'entropy';
+  from?: MnemonicFrom;
   words?: number;
   language?: string;
   mnemonicType?: string;
@@ -38,6 +40,10 @@ interface Choices {
   lowerCase?: boolean;
   numbers?: boolean;
   symbols?: boolean;
+  groupThreshold?: string;
+  groups?: string;
+  extendable?: boolean;
+  iterationExponent?: string;
 }
 
 function readChoices(): Choices {
@@ -69,13 +75,23 @@ export class GeneratorComponent {
   readonly strengths = computed<ComboboxInterface[]>(() => this.entropyClass()?.strengths.map(numbered) ?? []);
 
   // Mnemonic
-  readonly from = new FormControl<'words' | 'entropy'>('words', { nonNullable: true });
-  readonly froms: ComboboxInterface[] = ['words', 'entropy'].map(titled);
+  readonly from = new FormControl<MnemonicFrom>('words', { nonNullable: true });
+  /** SLIP39 can also back up existing BIP39 words as shares. */
+  readonly froms = computed<ComboboxInterface[]>(() => this.isSLIP39()
+    ? [...['words', 'entropy'].map(titled), { name: 'Mnemonic', value: 'bip39' }]
+    : ['words', 'entropy'].map(titled));
   readonly words = new FormControl<number | null>(null);
   readonly wordsList = computed<ComboboxInterface[]>(() => this.mnemonicClass()?.wordsList.map(numbered) ?? []);
   readonly language = new FormControl<string>('english', { nonNullable: true });
   readonly languages = computed<ComboboxInterface[]>(() => languageOptions(this.client()));
   readonly entropy = new FormControl<string>('', { nonNullable: true });
+  readonly bip39Words = new FormControl<string>('', { nonNullable: true });
+
+  // SLIP39 shares: groups of "threshold/count", how many groups recover the secret, and the encryption options
+  readonly groupThreshold = new FormControl<string>('1', { nonNullable: true });
+  readonly groups = new FormControl<string>('1/1', { nonNullable: true });
+  readonly extendable = new FormControl<boolean>(true, { nonNullable: true });
+  readonly iterationExponent = new FormControl<string>('1', { nonNullable: true });
 
   // Seed
   readonly mnemonic = new FormControl<string>('', { nonNullable: true });
@@ -94,6 +110,8 @@ export class GeneratorComponent {
   readonly client = computed<string>(() => this.state().client ?? 'BIP39');
   /** Electrum-V2 mnemonics carry a type; the mnemonic source has it in the form, the seed source asks here. */
   readonly isElectrumV2 = computed<boolean>(() => this.client() === 'Electrum-V2');
+  /** SLIP39 splits the secret into shares, encrypted with the wallet passphrase of the form. */
+  readonly isSLIP39 = computed<boolean>(() => this.client() === 'SLIP39');
   /** Read through a computed so typing elsewhere in the form does not reset the panel. */
   private readonly formLanguage = computed<string>(() => this.state().language ?? 'english');
   /** The panel title, "Entropy", shown with the client beside it. */
@@ -119,6 +137,10 @@ export class GeneratorComponent {
     this.lowerCase.setValue(choices.lowerCase ?? true);
     this.numbers.setValue(choices.numbers ?? true);
     this.symbols.setValue(choices.symbols ?? false);
+    this.groupThreshold.setValue(choices.groupThreshold ?? '1');
+    this.groups.setValue(choices.groups ?? '1/1');
+    this.extendable.setValue(choices.extendable ?? true);
+    this.iterationExponent.setValue(choices.iterationExponent ?? '1');
 
     // Use the last strength, word count and language while the client offers them, else its first ones
     effect(() => {
@@ -142,7 +164,11 @@ export class GeneratorComponent {
       upperCase: this.upperCase.value,
       lowerCase: this.lowerCase.value,
       numbers: this.numbers.value,
-      symbols: this.symbols.value
+      symbols: this.symbols.value,
+      groupThreshold: this.groupThreshold.value,
+      groups: this.groups.value,
+      extendable: this.extendable.value,
+      iterationExponent: this.iterationExponent.value
     };
     // Strength, words and language only mean something for the panel that shows them
     if (this.kind() === 'entropy' && this.strength.value !== null) choices.strength = this.strength.value;
@@ -159,7 +185,7 @@ export class GeneratorComponent {
   /** Seeds of BIP39, Electrum-V2 and the Ledger Cardano types take a passphrase. */
   hasSeedPassphrase(): boolean {
     const state = this.state();
-    return ['BIP39', 'Electrum-V2'].includes(this.client()) ||
+    return ['BIP39', 'Electrum-V2', 'SLIP39'].includes(this.client()) ||
       (this.client() === 'Cardano' && ['byron-ledger', 'shelley-ledger'].includes(state.cardanoType));
   }
 
@@ -174,7 +200,8 @@ export class GeneratorComponent {
       this.analytics.event('generator_used', {
         kind,
         client: kind === 'passphrase' ? 'random' : this.client(),
-        ...(kind === 'mnemonic' ? { language: this.language.value, words: this.from.value === 'words' ? String(this.words.value) : 'from-entropy' } : {}),
+        ...(kind === 'mnemonic' ? { language: this.language.value, words: this.from.value === 'words' ? String(this.words.value) : `from-${this.from.value}` } : {}),
+        ...(kind === 'mnemonic' && this.isSLIP39() ? { groups: this.groups.value, group_threshold: this.groupThreshold.value } : {}),
         ...(kind === 'entropy' ? { strength: String(this.strength.value) } : {})
       });
       this.groupBoxService.update(null, null);
@@ -190,6 +217,7 @@ export class GeneratorComponent {
       case 'entropy':
         return this.entropyClass()!.generate(this.strength.value!);
       case 'mnemonic': {
+        if (this.isSLIP39()) return this.makeShares();
         const options = { mnemonicType: this.isElectrumV2() ? state.mnemonicType ?? 'standard' : undefined };
         const mnemonic = this.mnemonicClass()!;
         if (this.from.value === 'entropy') {
@@ -216,6 +244,35 @@ export class GeneratorComponent {
         }
         return generatePassphrase(length, this.upperCase.value, this.lowerCase.value, this.numbers.value, this.symbols.value);
       }
+    }
+  }
+
+  /** SLIP39 shares, one per line, encrypted with the passphrase of the form so the wallet opens with it. */
+  private makeShares(): string | null {
+    const groupThreshold = Number(this.groupThreshold.value);
+    const iterationExponent = Number(this.iterationExponent.value);
+    if (!/^\d+$/.test(this.groupThreshold.value) || groupThreshold < 1) {
+      return this.fail('Group threshold must be a number of 1 or more');
+    }
+    if (!/^\d+$/.test(this.iterationExponent.value) || iterationExponent > 15) {
+      return this.fail('Iteration exponent must be a number from 0 to 15');
+    }
+    const options = {
+      groupThreshold,
+      groups: SLIP39Mnemonic.parseGroups(this.groups.value),
+      passphrase: this.state().passphrase ?? '',
+      extendable: this.extendable.value,
+      iterationExponent
+    };
+    switch (this.from.value) {
+      case 'entropy':
+        if (!this.entropy.value.trim()) return this.fail('Entropy is required');
+        return SLIP39Mnemonic.fromEntropy(this.entropy.value.trim(), 'english', options);
+      case 'bip39':
+        if (!this.bip39Words.value.trim()) return this.fail('A BIP39 mnemonic is required');
+        return SLIP39Mnemonic.fromBIP39(this.bip39Words.value.trim(), options);
+      default:
+        return SLIP39Mnemonic.fromWords(this.words.value!, 'english', options);
     }
   }
 

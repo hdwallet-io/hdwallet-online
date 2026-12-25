@@ -86,6 +86,13 @@ function fullIssue(key: FieldKey, value: string, state: DumpsState): string | nu
     case 'mnemonic': {
       const Mnemonic = MNEMONICS.getMnemonicClass(state.client);
       if (!Mnemonic) return null;
+      if (state.client === 'SLIP39') {
+        // One share per line: each share is checked on its own, then whether they are enough together
+        const shares: string[] = Mnemonic.normalize(value);
+        const broken: number = shares.findIndex((share: string) => !Mnemonic.isValidShare(share));
+        if (broken >= 0) return `Share ${broken + 1} is not a valid SLIP39 share (words or checksum)`;
+        return Mnemonic.isValid(shares) ? null : `${label} needs more SLIP39 shares, or shares of the same backup`;
+      }
       const options = state.client === 'Electrum-V2' ? { mnemonicType: state.mnemonicType, legacy: !!state.legacy } : {};
       return Mnemonic.isValid(value.trim().split(/\s+/), options as any) ? null : `${label} is not a valid ${state.client} mnemonic (words or checksum)`;
     }

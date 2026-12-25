@@ -18,27 +18,81 @@
         </fieldset>
       }
       @case ('mnemonic') {
-        <fieldset class="field">
-          <label class="uppercase">From</label>
-          <custom-combobox [customOptions]="froms" [formControl]="from"></custom-combobox>
-        </fieldset>
-        @if (from.value === 'words') {
+        @if (!isSLIP39()) {
           <fieldset class="field">
-            <label class="uppercase">Words</label>
-            <custom-combobox [customOptions]="wordsList()" [formControl]="words"></custom-combobox>
+            <label class="uppercase">From</label>
+            <custom-combobox [customOptions]="froms()" [formControl]="from"></custom-combobox>
           </fieldset>
-        }
-        @if (languages().length > 1) {
-          <fieldset class="field">
-            <label class="uppercase">Language</label>
-            <custom-combobox [customOptions]="languages()" [formControl]="language"></custom-combobox>
-          </fieldset>
-        }
-        @if (from.value === 'entropy') {
-          <fieldset class="field grow">
-            <label class="uppercase">Entropy</label>
-            <input type="text" class="custom-input mono" placeholder="e.g. 7f7f7f7f7f7f7f7f…" [formControl]="entropy" autocomplete="off" spellcheck="false">
-          </fieldset>
+          @if (from.value === 'words') {
+            <fieldset class="field">
+              <label class="uppercase">Words</label>
+              <custom-combobox [customOptions]="wordsList()" [formControl]="words"></custom-combobox>
+            </fieldset>
+          }
+          @if (languages().length > 1) {
+            <fieldset class="field">
+              <label class="uppercase">Language</label>
+              <custom-combobox [customOptions]="languages()" [formControl]="language"></custom-combobox>
+            </fieldset>
+          }
+          @if (from.value === 'entropy') {
+            <fieldset class="field grow">
+              <label class="uppercase">Entropy</label>
+              <input type="text" class="custom-input mono" placeholder="e.g. 7f7f7f7f7f7f7f7f…" [formControl]="entropy" autocomplete="off" spellcheck="false">
+            </fieldset>
+          }
+        } @else {
+          <!-- SLIP39, one line each, also on phones: From, Groups & Extendable; then Words, Entropy or Mnemonic; then Group Threshold & Iteration Exponent -->
+          <div class="generator-line">
+            <fieldset class="field">
+              <label class="uppercase">From</label>
+              <custom-combobox [customOptions]="froms()" [formControl]="from"></custom-combobox>
+            </fieldset>
+            <fieldset class="field">
+              <label class="uppercase">Groups</label>
+              <input type="text" class="custom-input mono" placeholder="e.g. 2/3,3/5" title="Threshold/count of each group, e.g. 2/3 means any 2 of 3 shares" [formControl]="groups" autocomplete="off" spellcheck="false">
+            </fieldset>
+            <div class="generator-checks inline">
+              <label class="custom-checkbox gap-2" title="More shares can be made later for the same secret"><input type="checkbox" [formControl]="extendable"><span>Extendable</span></label>
+            </div>
+          </div>
+          <div class="generator-line">
+            @if (from.value === 'words') {
+              <fieldset class="field">
+                <label class="uppercase">Words</label>
+                <custom-combobox [customOptions]="wordsList()" [formControl]="words"></custom-combobox>
+              </fieldset>
+            }
+            @if (languages().length > 1) {
+              <fieldset class="field">
+                <label class="uppercase">Language</label>
+                <custom-combobox [customOptions]="languages()" [formControl]="language"></custom-combobox>
+              </fieldset>
+            }
+            @if (from.value === 'entropy') {
+              <fieldset class="field grow">
+                <label class="uppercase">Entropy</label>
+                <input type="text" class="custom-input mono" placeholder="e.g. 7f7f7f7f7f7f7f7f…" [formControl]="entropy" autocomplete="off" spellcheck="false">
+              </fieldset>
+            }
+            @if (from.value === 'bip39') {
+              <!-- Backs up existing BIP39 words as shares; the shares recover the same words -->
+              <fieldset class="field grow">
+                <label class="uppercase">Mnemonic</label>
+                <input type="text" class="custom-input mono" placeholder="e.g. abandon ability able about …" [formControl]="bip39Words" autocomplete="off" spellcheck="false">
+              </fieldset>
+            }
+          </div>
+          <div class="generator-line">
+            <fieldset class="field">
+              <label class="uppercase">Group Threshold</label>
+              <input type="text" class="custom-input mono" title="How many groups recover the secret" [formControl]="groupThreshold" autocomplete="off">
+            </fieldset>
+            <fieldset class="field">
+              <label class="uppercase">Iteration Exponent</label>
+              <input type="text" class="custom-input mono" title="Encryption strength, 0 to 15" [formControl]="iterationExponent" autocomplete="off">
+            </fieldset>
+          </div>
         }
       }
       @case ('seed') {

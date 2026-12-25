@@ -158,6 +158,11 @@ button.path-chip:hover,
   padding-right: 92px;
 }
 
+/* Shares wrap inside the box, so they keep clear of the Generate button */
+.input-wrap .custom-input.custom-textarea.has-action {
+  padding-right: 92px;
+}
+
 .input-action {
   position: absolute;
   top: 4px;

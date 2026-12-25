@@ -27,7 +27,7 @@
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/space-mono": "5.3.0",
     "@hdwallet/bip38": "1.1.0",
-    "@hdwallet/core": "1.1.0",
+    "@hdwallet/core": "1.2.0",
     "@tailwindcss/postcss": "^4.1.10",
     "angularx-qrcode": "^20.0.0",
     "postcss": "^8.5.6",

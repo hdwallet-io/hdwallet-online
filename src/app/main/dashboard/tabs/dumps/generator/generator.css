@@ -93,3 +93,34 @@
   flex: none;
   margin-left: auto;
 }
+
+/* A single checkbox beside inputs: as tall as an input, centred on it */
+.generator-checks.inline {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-bottom: 0;
+}
+
+/* A full-width line that never wraps, so its fields stay side by side on phones */
+.generator-line {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.generator-line > .field {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+
+.generator-line > .field.grow {
+  flex: 3 1 0;
+}
+
+.generator-line > .generator-checks {
+  flex: none;
+}

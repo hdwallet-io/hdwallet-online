@@ -74,7 +74,7 @@ export const FIELDS: Record<FieldKey, FieldDef> = {
   client: { label: 'Client', input: 'select', param: 'client', initial: 'BIP39', validators: [required] },
   entropy: {
     label: 'Entropy', input: 'text', param: 'entropy', initial: null, secret: true, placeholder: 'e.g. 7f7f7f7f7f7f7f7f…', sensitive: true,
-    validators: [required, Validators.pattern(HEX), Validators.minLength(32), Validators.maxLength(66)]
+    validators: [required, Validators.pattern(HEX), Validators.minLength(32), Validators.maxLength(128)]
   },
   mnemonic: { label: 'Mnemonic', input: 'text', param: 'mnemonic', initial: null, secret: true, placeholder: 'e.g. abandon ability able about …', sensitive: true, validators: [required] },
   mnemonicType: { label: 'Mnemonic Type', input: 'select', param: 'mnemonic-type', initial: 'standard', validators: [required] },

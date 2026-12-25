@@ -263,8 +263,14 @@ export class DumpsComponent implements OnInit {
     return { private: exampleXKey(data, 'private'), public: exampleXKey(data, 'public') };
   }, { equal: (a, b) => a.private === b.private && a.public === b.public });
 
+  /** SLIP39 mnemonics hold several shares, one per line. */
+  isMultiline(key: FieldKey): boolean {
+    return key === 'mnemonic' && this.state().client === 'SLIP39';
+  }
+
   placeholderOf(key: FieldKey): string {
     if (key === 'wif' && this.state().bip38) return 'e.g. 6PYNKZ1EAgYgmQfm…';
+    if (this.isMultiline(key)) return 'One share per line, e.g.\nacademic acid academic always …\nacademic acid academic agency …';
     if (key === 'xprivateKey') return this.exampleXKeys().private ?? FIELDS[key].placeholder ?? '';
     if (key === 'xpublicKey') return this.exampleXKeys().public ?? FIELDS[key].placeholder ?? '';
     return FIELDS[key].placeholder ?? '';
@@ -278,6 +284,7 @@ export class DumpsComponent implements OnInit {
 
   labelOf(key: FieldKey): string {
     if (key === 'wif' && this.state().bip38) return 'Encrypted Wallet Import Format';
+    if (this.isMultiline(key)) return 'Shares';
     if (key === 'passphrase' && this.state().from === 'wif') return 'Passphrase';
     return FIELDS[key].label;
   }
