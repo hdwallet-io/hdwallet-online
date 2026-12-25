@@ -8,6 +8,7 @@ import { TerminalService } from './services/terminal/terminal.service';
 import { StorageService } from './services/storage/storage.service';
 import { SettingsService } from './services/settings/settings.service';
 import { AnalyticsService } from './services/analytics/analytics.service';
+import { preloadBIP38 } from './services/bip38/bip38.client';
 
 /** Google Analytics, loaded in index.html (absent when blocked). */
 declare const gtag: ((...args: unknown[]) => void) | undefined;
@@ -63,6 +64,9 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Load BIP38 in the background, so it keeps working offline once the page has loaded
+    const idle = (window as any).requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1500));
+    idle(() => preloadBIP38());
     if (!this.storageService.getStorage('disclaimer')) {
       this.storageService.setStorage('disclaimer', false);
     }

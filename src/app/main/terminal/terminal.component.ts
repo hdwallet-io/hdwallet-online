@@ -125,8 +125,15 @@ export class TerminalComponent implements AfterViewInit {
     private settingsService: SettingsService,
     private activatedRoute: ActivatedRoute
   ) {
+    // Until something is generated, the pane shows the library version
     const info = this.storageService.getJSONStorage('info');
-    this.placeholder = info ? syntaxJSONHighlight(info) : '';
+    this.placeholder = syntaxJSONHighlight({
+      ...(info?.version ? { version: info.version } : {}),
+      message: 'Welcome to HDWallet Online',
+      offline: 'Once loaded, it works without internet: everything is generated in your browser',
+      source: 'Built and deployed by GitHub Actions on every push: github.com/hdwallet-io/hdwallet-online',
+      warning: 'Avoid pasting keys or mnemonics that hold real assets; when done, clear the browser'
+    });
     this.restore();
     // "Remember output" in Settings: save what is on screen, or wipe what was saved
     effect(() => this.settingsService.rememberOutput() ? this.save() : this.storageService.clearStorage('terminal'));

@@ -49,6 +49,14 @@ function getWorker(): Worker | null {
   return worker;
 }
 
+/**
+ * Starts the worker (or loads the in-page code) ahead of time, so BIP38 also works after
+ * the internet is turned off. Called once the page has loaded.
+ */
+export function preloadBIP38(): void {
+  if (!getWorker()) void import('./bip38.operations').catch(() => {});
+}
+
 /** Runs a BIP38 operation for a cryptocurrency (its symbol) and network. */
 export async function runBIP38<K extends BIP38Operation>(
   operation: K, symbol: string, network: string, request: BIP38Requests[K], onProgress?: (progress: number) => void
